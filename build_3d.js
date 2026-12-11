@@ -6,6 +6,7 @@ window.Build3D = (() => {
   let highlightPrefab = null, highlightCategory = null, highlightRule = null, yMax = Infinity, yRange = null, selectedId = null, peakZone = null;
   let minX = 0, maxX = 0, minY = 0, maxY = 0, minZ = 0, maxZ = 0, cx = 0, cy = 0, cz = 0, dcx = 0, dcy = 0, dcz = 0, R = 1, D = 24, drag = null;
   let gizmoHits = [];
+  let pieceShapes = {}, shapesFetched = false, glCanvas = null, glActive = false, meshVersion = 1;
   const inBand = m => !yRange || (m.y >= yRange[0] - 0.5 && m.y <= yRange[1] + 0.5);
 
   function computeBounds() {
@@ -14,7 +15,7 @@ window.Build3D = (() => {
     minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     for (const m of s) { if (m.lng < minX) minX = m.lng; if (m.lng > maxX) maxX = m.lng; if (m.y < minY) minY = m.y; if (m.y > maxY) maxY = m.y; if (m.lat < minZ) minZ = m.lat; if (m.lat > maxZ) maxZ = m.lat; }
     dcx = cx = (minX + maxX) / 2; dcy = cy = (minY + maxY) / 2; dcz = cz = (minZ + maxZ) / 2; customPivot = false;
-    R = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1) / 2; D = Math.max(28, R * 2.55);
+    R = Math.max(maxX - minX + 2, maxY - minY + 2, maxZ - minZ + 2, 2.4) / 2; D = Math.max(5.5, R * 2.35);
     const counts = {};
     for (const m of s) { const k = Math.floor(m.lng / 64) + ',' + Math.floor(m.lat / 64); counts[k] = (counts[k] || 0) + 1; }
     let best = null, bn = -1; for (const k in counts) if (counts[k] > bn) { bn = counts[k]; best = k; }
@@ -29,7 +30,7 @@ window.Build3D = (() => {
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
     const y2 = dy * cp + z1 * sp, zInto = -dy * sp + z1 * cp;
     const f = Math.min(canvas.width, canvas.height) * 0.98 * zoom;
-    const persp = f / Math.max(4, D + zInto);
+    const persp = f / Math.max(0.5, D + zInto);
     return { x: canvas.width / 2 + x1 * persp, y: canvas.height / 2 - y2 * persp, depth: -zInto, k: persp };
   }
   function rotVec(vx, vy, vz) {
@@ -87,42 +88,61 @@ window.Build3D = (() => {
     ctx.fillStyle = '#070c0f'; ctx.fillRect(0, 0, w, h);
     const spanX = Math.max(2, maxX - minX), spanZ = Math.max(2, maxZ - minZ);
     const step = Math.max(Math.round(Math.max(spanX, spanZ) / 8), 2);
-    ctx.strokeStyle = 'rgba(117,201,241,0.10)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(117,201,241,0.12)'; ctx.lineWidth = 1;
     for (let gx = minX; gx <= maxX + 0.01; gx += step) { const a = project(gx, minY, minZ), b = project(gx, minY, maxZ); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
     for (let gz = minZ; gz <= maxZ + 0.01; gz += step) { const a = project(minX, minY, gz), b = project(maxX, minY, gz); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    const anyHi = Boolean(highlightPrefab || highlightCategory || highlightRule);
+    const isMatch = m => Boolean((highlightPrefab && m.prefab === highlightPrefab) || (highlightCategory && m.category === highlightCategory) || matchRule(m));
+    glActive = false;
+    if (window.CadMeshGL && typeof window.CadMeshGL.render === 'function') {
+      if (!glCanvas) glCanvas = document.createElement('canvas');
+      if (glCanvas.width !== w || glCanvas.height !== h) { glCanvas.width = w; glCanvas.height = h; }
+      const bandMarkers = markers.filter(m => inBand(m) && (m.kind === 'structure' || showWorld));
+      if (window.CadMeshGL.render(glCanvas, {
+        markers: bandMarkers, shapes: pieceShapes, meshVersion,
+        cx, cy, cz, yaw, pitch, zoom, R, D, minX, maxX, minY, maxY, minZ, maxZ,
+        yMax, selectedId, anyHi, isMatch, colors: COLORS,
+      })) {
+        ctx.drawImage(glCanvas, 0, 0);
+        glActive = true;
+      }
+    }
     if (highlightRule === 'high_fps_zone_density' || highlightRule === 'peak_zone') {
       if (peakZone) { const q = [[peakZone[0] * 64, minY, peakZone[1] * 64], [(peakZone[0] + 1) * 64, minY, peakZone[1] * 64], [(peakZone[0] + 1) * 64, minY, (peakZone[1] + 1) * 64], [peakZone[0] * 64, minY, (peakZone[1] + 1) * 64]].map(v => project(v[0], v[1], v[2])); ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); for (let i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y); ctx.closePath(); ctx.fillStyle = 'rgba(255,77,79,0.18)'; ctx.fill(); ctx.strokeStyle = '#ff4d4f'; ctx.lineWidth = 2; ctx.stroke(); }
     }
-    const pLo = project(minX, minY, minZ), pHi = project(minX, maxY, minZ);
-    ctx.strokeStyle = 'rgba(215,168,110,0.35)'; ctx.beginPath(); ctx.moveTo(pLo.x, pLo.y); ctx.lineTo(pHi.x, pHi.y); ctx.stroke();
-    ctx.fillStyle = '#8fa4ad'; ctx.font = '11px monospace'; ctx.fillText(`${Math.round(maxY - minY)}m H`, pHi.x + 5, pHi.y + 4);
-    const vis = visibleMarkers();
-    const proj = vis.map(m => ({ m, pr: project(m.lng, m.y, m.lat) }));
-    proj.sort((a, b) => a.pr.depth - b.pr.depth);
-    const baseSz = vis.length > 2500 ? 2.4 : (vis.length > 600 ? 3.5 : 4.8);
-    const anyHi = Boolean(highlightPrefab || highlightCategory || highlightRule);
-    const ySpan = Math.max(1, maxY - minY);
-    for (const { m, pr } of proj) {
-      const match = (highlightPrefab && m.prefab === highlightPrefab) || (highlightCategory && m.category === highlightCategory) || matchRule(m);
-      const isSel = selectedId && m.id === selectedId;
-      ctx.globalAlpha = anyHi && !match ? 0.13 : 0.94;
-      if (m.kind === 'npc') {
-        const s = Math.max(4.5, baseSz * 1.9 * Math.sqrt(zoom));
-        ctx.fillStyle = match ? '#ff4d4f' : '#34d399';
-        ctx.beginPath(); ctx.moveTo(pr.x, pr.y - s); ctx.lineTo(pr.x + s * 0.78, pr.y); ctx.lineTo(pr.x, pr.y + s); ctx.lineTo(pr.x - s * 0.78, pr.y); ctx.closePath(); ctx.fill();
-        if (match || isSel) { ctx.strokeStyle = match ? '#f6c453' : '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke(); }
-      } else {
-        const f = 0.56 + 0.44 * Math.min(1, Math.max(0, (m.y - minY) / ySpan));
-        const sz = Math.max(1.8, baseSz * (match ? 1.55 : 1.0) * Math.sqrt(zoom));
-        const col = match ? '#ff4d4f' : shade(COLORS[m.category] || '#8899aa', f);
-        ctx.fillStyle = shade(COLORS[m.category] || '#8899aa', f * 0.62);
-        ctx.fillRect(pr.x - sz, pr.y - sz * 0.45, sz * 2, sz * 1.25);
-        ctx.fillStyle = col;
-        ctx.fillRect(pr.x - sz, pr.y - sz * 0.9, sz * 2, sz * 0.85);
-        if (match || isSel) { ctx.strokeStyle = isSel ? '#ffffff' : '#f6c453'; ctx.lineWidth = 1.4; ctx.strokeRect(pr.x - sz - 1.5, pr.y - sz - 1.5, sz * 2 + 3, sz * 2 + 3); }
-      }
+    if (maxY - minY >= 0.5) {
+      const pLo = project(minX, minY, minZ), pHi = project(minX, maxY, minZ);
+      ctx.strokeStyle = 'rgba(215,168,110,0.35)'; ctx.beginPath(); ctx.moveTo(pLo.x, pLo.y); ctx.lineTo(pHi.x, pHi.y); ctx.stroke();
+      ctx.fillStyle = '#8fa4ad'; ctx.font = '11px monospace'; ctx.fillText(`${Math.round(maxY - minY)}m H`, pHi.x + 5, pHi.y + 4);
     }
-    ctx.globalAlpha = 1;
+    if (!glActive) {
+      const vis = visibleMarkers();
+      const proj = vis.map(m => ({ m, pr: project(m.lng, m.y, m.lat) }));
+      proj.sort((a, b) => a.pr.depth - b.pr.depth);
+      const baseSz = vis.length > 2500 ? 2.4 : (vis.length > 600 ? 3.5 : 4.8);
+      const ySpan = Math.max(1, maxY - minY);
+      for (const { m, pr } of proj) {
+        const match = isMatch(m);
+        const isSel = selectedId && m.id === selectedId;
+        ctx.globalAlpha = anyHi && !match ? 0.13 : 0.94;
+        if (m.kind === 'npc') {
+          const s = Math.max(4.5, baseSz * 1.9 * Math.sqrt(zoom));
+          ctx.fillStyle = match ? '#ff4d4f' : '#34d399';
+          ctx.beginPath(); ctx.moveTo(pr.x, pr.y - s); ctx.lineTo(pr.x + s * 0.78, pr.y); ctx.lineTo(pr.x, pr.y + s); ctx.lineTo(pr.x - s * 0.78, pr.y); ctx.closePath(); ctx.fill();
+          if (match || isSel) { ctx.strokeStyle = match ? '#f6c453' : '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        } else {
+          const f = 0.56 + 0.44 * Math.min(1, Math.max(0, (m.y - minY) / ySpan));
+          const sz = Math.max(1.8, baseSz * (match ? 1.55 : 1.0) * Math.sqrt(zoom));
+          const col = match ? '#ff4d4f' : shade(COLORS[m.category] || '#8899aa', f);
+          ctx.fillStyle = shade(COLORS[m.category] || '#8899aa', f * 0.62);
+          ctx.fillRect(pr.x - sz, pr.y - sz * 0.45, sz * 2, sz * 1.25);
+          ctx.fillStyle = col;
+          ctx.fillRect(pr.x - sz, pr.y - sz * 0.9, sz * 2, sz * 0.85);
+          if (match || isSel) { ctx.strokeStyle = isSel ? '#ffffff' : '#f6c453'; ctx.lineWidth = 1.4; ctx.strokeRect(pr.x - sz - 1.5, pr.y - sz - 1.5, sz * 2 + 3, sz * 2 + 3); }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
     // Subtle 3D origin marker ONLY when pivot has been moved off-center (Reset Camera clears it immediately).
     if (customPivot) {
       const aLen = Math.max(3, R * 0.14), o = project(cx, cy, cz);
@@ -163,6 +183,12 @@ window.Build3D = (() => {
 
   function init(cv, tip, cb) {
     canvas = cv; ctx = cv.getContext('2d'); tipEl = tip; onSelectCb = cb;
+    if (!shapesFetched && typeof fetch === 'function') {
+      shapesFetched = true;
+      fetch('./piece_shapes.json').then(r => (r.ok ? r.json() : null)).then(d => {
+        if (d && (d.shapes || typeof d === 'object')) { pieceShapes = Object.assign({}, d.shapes || d, pieceShapes); meshVersion++; draw(); }
+      }).catch(() => {});
+    }
     if (!cv.hasAttribute('tabindex')) cv.setAttribute('tabindex', '0');
     cv.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch, cx, cy, cz, shift: e.shiftKey || e.button === 2 || e.button === 1, moved: 0 }; });
     cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -203,6 +229,7 @@ window.Build3D = (() => {
       const gh = hitGizmo(mx, my);
       if (gh) { yaw = gh.yaw; pitch = gh.pitch; mode = gh.id === 'Y' ? 'top' : 'side'; draw(); return; }
       selectedId = best ? best.id : null;
+      meshVersion++;
       draw();
       if (onSelectCb) onSelectCb(best, false);
     });
@@ -224,24 +251,29 @@ window.Build3D = (() => {
 
   const api = {
     init,
-    setData(resp) { markers = (resp && resp.markers) || []; showWorld = false; highlightPrefab = null; highlightCategory = null; highlightRule = null; selectedId = null; yMax = Infinity; yRange = null; computeBounds(); this.resetView(); return visibleMarkers().length; },
-    setYRange(lo, hi) { yRange = (lo != null && hi != null && Number.isFinite(Number(lo)) && Number.isFinite(Number(hi))) ? [Number(lo), Number(hi)] : null; yMax = Infinity; computeBounds(); this.resetView(); return visibleMarkers().length; },
+    setPieceShapes(map) {
+      if (map && typeof map === 'object') { pieceShapes = Object.assign({}, pieceShapes, map.shapes || map); meshVersion++; draw(); }
+      return Object.keys(pieceShapes).length;
+    },
+    setData(resp) { markers = (resp && resp.markers) || []; showWorld = false; highlightPrefab = null; highlightCategory = null; highlightRule = null; selectedId = null; yMax = Infinity; yRange = null; meshVersion++; computeBounds(); this.resetView(); return visibleMarkers().length; },
+    setYRange(lo, hi) { yRange = (lo != null && hi != null && Number.isFinite(Number(lo)) && Number.isFinite(Number(hi))) ? [Number(lo), Number(hi)] : null; yMax = Infinity; meshVersion++; computeBounds(); this.resetView(); return visibleMarkers().length; },
     setYMax(v) { yMax = (v == null || !Number.isFinite(Number(v))) ? Infinity : Number(v); draw(); return visibleMarkers().length; },
     setPivot(x, y, z) { if ([x, y, z].every(v => Number.isFinite(Number(v)))) { cx = Number(x); cy = Number(y); cz = Number(z); customPivot = true; draw(); } },
     resetPivot() { cx = dcx; cy = dcy; cz = dcz; customPivot = false; draw(); },
-    setShowWorld(f) { showWorld = Boolean(f); draw(); return visibleMarkers().length; },
-    setHighlight(p) { highlightPrefab = p || null; highlightCategory = null; highlightRule = null; draw(); return highlightPrefab ? visibleMarkers().filter(m => m.prefab === highlightPrefab).length : 0; },
-    setHighlightCategory(c) { highlightCategory = c || null; highlightPrefab = null; highlightRule = null; draw(); return highlightCategory ? visibleMarkers().filter(m => m.category === highlightCategory).length : 0; },
+    setShowWorld(f) { showWorld = Boolean(f); meshVersion++; draw(); return visibleMarkers().length; },
+    setHighlight(p) { highlightPrefab = p || null; highlightCategory = null; highlightRule = null; meshVersion++; draw(); return highlightPrefab ? visibleMarkers().filter(m => m.prefab === highlightPrefab).length : 0; },
+    setHighlightCategory(c) { highlightCategory = c || null; highlightPrefab = null; highlightRule = null; meshVersion++; draw(); return highlightCategory ? visibleMarkers().filter(m => m.category === highlightCategory).length : 0; },
     setHighlightRule(rule) {
-      if (!rule) { highlightRule = null; draw(); return 0; }
+      if (!rule) { highlightRule = null; meshVersion++; draw(); return 0; }
       highlightRule = rule; highlightPrefab = null; highlightCategory = null;
       if (rule === 'no_pickables' || rule === 'pickables' || rule === 'gold_dropping_mobs' || rule === 'gold_mobs') showWorld = true;
+      meshVersion++;
       draw();
       return visibleMarkers().filter(m => matchRule(m)).length;
     },
     setViewMode(m) { mode = m || '3d'; if (mode === '3d') { yaw = -0.62; pitch = 0.50; } else if (mode === 'side') { yaw = 0.0; pitch = 0.04; } else if (mode === 'top') { yaw = 0.0; pitch = 1.54; } draw(); return this.getState(); },
-    resetView() { mode = '3d'; yaw = -0.62; pitch = 0.50; zoom = 1.0; cx = dcx; cy = dcy; cz = dcz; customPivot = false; selectedId = null; draw(); },
-    getState() { return { mode, yaw, pitch, zoom, visibleCount: visibleMarkers().length, showWorld, customPivot, selectedId, highlightPrefab, highlightCategory, highlightRule, yMax, yRange, pivot: { x: cx, y: cy, z: cz } }; },
+    resetView() { mode = '3d'; yaw = -0.62; pitch = 0.50; zoom = 1.0; cx = dcx; cy = dcy; cz = dcz; customPivot = false; selectedId = null; meshVersion++; draw(); },
+    getState() { return { mode, yaw, pitch, zoom, visibleCount: visibleMarkers().length, showWorld, customPivot, selectedId, highlightPrefab, highlightCategory, highlightRule, yMax, yRange, pivot: { x: cx, y: cy, z: cz }, renderer: glActive ? 'webgl2' : '2d' }; },
     exportPngDataUrl(title, subtitle, spectrum) {
       const off = document.createElement('canvas'); off.width = 960; off.height = 540;
       const oc = off.getContext('2d'); oc.fillStyle = '#0b1013'; oc.fillRect(0, 0, 960, 540);
