@@ -1,0 +1,367 @@
+{
+  "schema": "valheim-arch-catalog/v1",
+  "generated_at": "2026-12-11T05:37:00.5575074Z",
+  "source_repo": "djcdevelopment/valheim-arch-intake",
+  "builds": [
+    {
+      "id": "fallingwater-pa1690",
+      "title": "Fallingwater",
+      "subtitle": "Frank Lloyd Wright Kaufmann Residence (HABS PA-1690) \u00B7 671 pcs",
+      "curation_tier": "featured",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS PA-1690",
+        "source_url": "https://www.loc.gov/item/pa1690/",
+        "compilation_method": "parametric-habs",
+        "method_note": "Parametric architectural study from HABS PA-1690 sheets (cantilevered terraces)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 671,
+        "footprint_m": [
+          30,
+          18,
+          12
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/fallingwater-pa1690/build.blueprint",
+        "blueprint_sha256": "767ad445139460d22756115aa7c67b5dd979d918d27dd35d3bdf1034351f58cd",
+        "blueprint_bytes": 30569,
+        "rewind_url": "./builds/fallingwater-pa1690/build.rewind",
+        "rewind_sha256": "d5c434c51ae532ab9845d7b89d45fbbdb0dff4e9d2f4cec07040b7ac036a5cff",
+        "rewind_bytes": 79198
+      }
+    },
+    {
+      "id": "habs-sd0401-f2",
+      "title": "Cedar Pass Cabin",
+      "subtitle": "Cedar Pass Lodge Cabin 1-2, SD (HABS SD-401) \u00B7 opening-aware F2 shell",
+      "curation_tier": "featured",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS SD-401",
+        "source_url": "https://www.loc.gov/item/sd0401/",
+        "compilation_method": "measured-fit",
+        "method_note": "Measured HABS SD-401 F2 opening-aware weather shell (33 mm reconciliation)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 250,
+        "footprint_m": [
+          15.73,
+          10.27,
+          2.56
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-sd0401-f2/build.blueprint",
+        "blueprint_sha256": "691a17d99334c5dc35857fe108eb1ec87183dc4c844bbd1db9cf77ecd4e8c55e",
+        "blueprint_bytes": 17389,
+        "rewind_url": "./builds/habs-sd0401-f2/build.rewind",
+        "rewind_sha256": "cc348ec1179f1afb200fab0d8078a9a4cd5d50efa61e4b7b210b473c32a8041c",
+        "rewind_bytes": 29520
+      }
+    },
+    {
+      "id": "habs-tn0304",
+      "title": "Hermitage West Cabin",
+      "subtitle": "The Hermitage West Cabin, TN (HABS TN-304) \u00B7 8.0x7.5m 45\u00B0 gable",
+      "curation_tier": "featured",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS TN-304",
+        "source_url": "https://www.loc.gov/item/tn0304/",
+        "compilation_method": "measured-fit",
+        "method_note": "Relational Envelope v0 fit (7.95x7.47m, 43.9\u00B0 -\u003E 45\u00B0 Valheim roof, 21.6 mm max delta)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 72,
+        "footprint_m": [
+          7.95,
+          7.47,
+          5.22
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-tn0304/build.blueprint",
+        "blueprint_sha256": "cf28e8c383653def96c6bcfaaeb8e455a1baa2a6c4a9a39c1e14ec19706b2a35",
+        "blueprint_bytes": 5830,
+        "rewind_url": "./builds/habs-tn0304/build.rewind",
+        "rewind_sha256": "3b16fa2e47c30e1d123917444555916856cd8ad794d08acf94bd2fbbb0f4d337",
+        "rewind_bytes": 8516
+      }
+    },
+    {
+      "id": "habs-ak0535",
+      "title": "Fairbanks Cabin",
+      "subtitle": "105 Dunkel St Cabin, AK (HABS AK-535) \u00B7 6.3x5.0m 26\u00B0 gable",
+      "curation_tier": "featured",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS AK-535",
+        "source_url": "https://www.loc.gov/item/ak0535/",
+        "compilation_method": "measured-fit",
+        "method_note": "Measured HABS AK-535 fit (6.30x5.00m, eave 3.61m, ridge 4.43m -\u003E 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 61,
+        "footprint_m": [
+          6.3,
+          5,
+          4.61
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-ak0535/build.blueprint",
+        "blueprint_sha256": "7012c76662252ad10a368adaf0811a3d051f0203f06404b89ff1887473c30347",
+        "blueprint_bytes": 4886,
+        "rewind_url": "./builds/habs-ak0535/build.rewind",
+        "rewind_sha256": "7ae493a08f7ac238a0a17b5da57d2eaea07c40e766d35ff96af21aef39b93f3e",
+        "rewind_bytes": 7218
+      }
+    },
+    {
+      "id": "habs-tx1238",
+      "title": "Hawkins Farmhouse",
+      "subtitle": "F.L. Hawkins Main House, TX (HABS TX-1238) \u00B7 18.1x5.7m 45\u00B0 gable",
+      "curation_tier": "featured",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS TX-1238",
+        "source_url": "https://www.loc.gov/item/tx1238/",
+        "compilation_method": "measured-fit",
+        "method_note": "Measured HABS TX-1238 fit (18.07x5.67m, eave 3.95m, ridge 6.30m -\u003E 45\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 177,
+        "footprint_m": [
+          18.07,
+          5.67,
+          6.95
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-tx1238/build.blueprint",
+        "blueprint_sha256": "e83e1d1a94b9ca3d8cc3c2dbf244926566de752523a1a5325cd487b3c1826ca9",
+        "blueprint_bytes": 14330,
+        "rewind_url": "./builds/habs-tx1238/build.rewind",
+        "rewind_sha256": "7072b3a70530e0e1c61bb177da7478c30d277d6d19bf01ac1212aefe0f6963f4",
+        "rewind_bytes": 20906
+      }
+    },
+    {
+      "id": "habs-md2171",
+      "title": "Camp Greentop Bunkhouse",
+      "subtitle": "Camp Greentop Ten Bunk Cabin, MD (HABS MD-2171) \u00B7 14.2x15.2m 26\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS MD-2171",
+        "source_url": "https://www.loc.gov/item/md2171/",
+        "compilation_method": "measured-fit",
+        "method_note": "Measured HABS MD-2171 fit (14.22x15.17m, eave 2.66m, ridge 4.50m -\u003E 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 261,
+        "footprint_m": [
+          14.22,
+          15.17,
+          5.66
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-md2171/build.blueprint",
+        "blueprint_sha256": "720699c57b8dd80b2ccc50722af61a8dda97631333465bca6fa9a84f8f9e197e",
+        "blueprint_bytes": 21019,
+        "rewind_url": "./builds/habs-md2171/build.rewind",
+        "rewind_sha256": "d12c8fe7c99520fb96f9739535500b2899a44ad39b68cd7d33f3e86a5fe4064e",
+        "rewind_bytes": 30818
+      }
+    },
+    {
+      "id": "habs-co0395",
+      "title": "Altman Farm",
+      "subtitle": "Altman Farm (HABS CO0395) \u00B7 24.4x8.8m 45\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS CO0395",
+        "source_url": "https://www.loc.gov/item/co0395/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 45\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 340,
+        "footprint_m": [
+          24.38,
+          8.81,
+          10.7
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-co0395/build.blueprint",
+        "blueprint_sha256": "846fb302f26f01cbd43f0d1008e38e30da8b76c4ad11eebb12580799c8f3317a",
+        "blueprint_bytes": 27553,
+        "rewind_url": "./builds/habs-co0395/build.rewind",
+        "rewind_sha256": "eccaa538903767880f862b3fab903eb185d1595893f86d404102b3767c03bea7",
+        "rewind_bytes": 40140
+      }
+    },
+    {
+      "id": "habs-sd0412",
+      "title": "Cedar Pass Lodge",
+      "subtitle": "Cedar Pass Lodge (HABS SD0412) \u00B7 12.9x4.0m 26\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS SD0412",
+        "source_url": "https://www.loc.gov/item/sd0412/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (2 sheets, 5 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 130,
+        "footprint_m": [
+          12.91,
+          4.05,
+          3.41
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-sd0412/build.blueprint",
+        "blueprint_sha256": "aeb99197d106a32a54cba48cd20ef7bac038e1ebeb6a889b5ce5ac6c9a1c34fd",
+        "blueprint_bytes": 10553,
+        "rewind_url": "./builds/habs-sd0412/build.rewind",
+        "rewind_sha256": "5b499e735ec50bfe550ca11e0d07d7bea55a018b2caedfe4cc3c9851755a795e",
+        "rewind_bytes": 15360
+      }
+    },
+    {
+      "id": "habs-tn0305",
+      "title": "The Hermitage",
+      "subtitle": "The Hermitage (HABS TN0305) \u00B7 9.1x5.6m 45\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS TN0305",
+        "source_url": "https://www.loc.gov/item/tn0305/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (2 sheets, 5 grounded obs via omen-swarm-phi4) -\u003E RelationalEnvelopeSolver (86.0 mm max delta, 45\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 68,
+        "footprint_m": [
+          9.07,
+          5.59,
+          5.89
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-tn0305/build.blueprint",
+        "blueprint_sha256": "e968705e1c2e67ae86af16cf2ad8afe93f69604977ec6a241e303b784afa55f0",
+        "blueprint_bytes": 5566,
+        "rewind_url": "./builds/habs-tn0305/build.rewind",
+        "rewind_sha256": "0b28d6eba46a6cd01c6832e9d039794854ad9f0ac3fc39da36a9c6dc0dbbbdc6",
+        "rewind_bytes": 8044
+      }
+    },
+    {
+      "id": "habs-tx1037",
+      "title": "Bastrop State Park",
+      "subtitle": "Bastrop State Park (HABS TX1037) \u00B7 14.9x9.7m 26\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS TX1037",
+        "source_url": "https://www.loc.gov/item/tx1037/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (5 sheets, 5 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T05:35:50Z"
+      },
+      "metrics": {
+        "piece_count": 199,
+        "footprint_m": [
+          14.88,
+          9.71,
+          4.24
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-tx1037/build.blueprint",
+        "blueprint_sha256": "54c7edf6e204ee66ffb380558bda67c473735e3d80cc041bab3d20543dc053e1",
+        "blueprint_bytes": 16006,
+        "rewind_url": "./builds/habs-tx1037/build.rewind",
+        "rewind_sha256": "25660e1cb83283fb12f723f8cf09d0a6ac51dc43de448c9467e867e1b0974715",
+        "rewind_bytes": 23502
+      }
+    }
+  ]
+}
