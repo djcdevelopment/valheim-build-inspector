@@ -52,11 +52,12 @@ h1{margin:0 0 6px;font-size:clamp(1.4rem,3.2vw,1.95rem);line-height:1.18;letter-
 .p-live{color:var(--green)} .p-warn{color:var(--amber)}
 .note{font-size:.82rem;color:var(--muted)}
 .viewer-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
-.viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;font-size:.82rem;color:var(--muted)}
-.viewer-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.viewer-controls label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;font-size:.79rem;color:var(--muted)}
+.viewer-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.viewer-controls label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+#y-slice{width:92px}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:2px}
-.seg button{background:none;border:none;color:var(--muted);padding:4px 9px;border-radius:4px;font-size:.78rem;font-weight:600;cursor:pointer}
+.seg button{background:none;border:none;color:var(--muted);padding:3px 8px;border-radius:4px;font-size:.76rem;font-weight:600;cursor:pointer}
 .seg button.on{background:var(--panel);color:var(--wood)}
 .canvas-wrap{position:relative;width:100%}
 #build-canvas{width:100%;max-width:100%;height:auto;display:block;background:#070c0f;border:1px solid var(--line);border-radius:7px;cursor:grab;touch-action:none}
@@ -151,6 +152,12 @@ footer{border-top:1px solid var(--line);padding:12px 18px;font-size:.81rem;color
 .gallery-copy{background:none;border:1px solid var(--line2);color:var(--muted);border-radius:5px;padding:2px 8px;font-size:.73rem;font-weight:600;cursor:pointer}
 .gallery-copy:hover{border-color:var(--wood);color:var(--ink)}
 .gallery-dl{font-family:var(--mono);font-size:.74rem;color:var(--blue)}
+.dropbox.compact{padding:8px 12px}
+.dropbox.compact .sample-lbl,.dropbox.compact #try-fallingwater,.dropbox.compact .catalog-pill{display:none}
+.wb-bar{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin-bottom:11px;display:flex;flex-direction:column;gap:8px}
+.wb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.83rem}
+.wb-status{font-family:var(--mono);font-size:.73rem;color:var(--amber)}
+.wb-q3-fix{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;padding-top:7px;border-top:1px solid var(--line)}
 .gallery-empty{padding:18px;text-align:center;color:var(--muted);font-size:.85rem;border:1px dashed var(--line2);border-radius:8px;grid-column:1/-1}
 </style>
 </head>
@@ -244,6 +251,7 @@ footer{border-top:1px solid var(--line);padding:12px 18px;font-size:.81rem;color
 <script src="./build_3d.js"></script>
 <script src="./build_engine.js"></script>
 <script src="./gallery_drawer.js"></script>
+<script src="./build_workbench.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

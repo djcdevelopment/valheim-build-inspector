@@ -116,10 +116,8 @@ function getBlueprintText(resp) {
   ];
   for (const m of structs) {
     const rad = ((Number(m.rot_y || 0) * Math.PI) / 180) * 0.5;
-    const x = (Number(m.lng || 0) - ox).toFixed(4);
-    const y = (Number(m.y || 0) - oy).toFixed(4);
-    const z = (Number(m.lat || 0) - oz).toFixed(4);
-    lines.push(`${m.prefab};${m.category || 'Building'};${x};${y};${z};0;${Math.sin(rad).toFixed(5)};0;${Math.cos(rad).toFixed(5)};;1;1;1`);
+    const qx = Number.isFinite(m.qx) ? m.qx : 0, qy = Number.isFinite(m.qy) ? m.qy : Math.sin(rad), qz = Number.isFinite(m.qz) ? m.qz : 0, qw = Number.isFinite(m.qw) ? m.qw : Math.cos(rad);
+    lines.push(`${m.prefab};${m.category || 'Building'};${(Number(m.lng || 0) - ox).toFixed(4)};${(Number(m.y || 0) - oy).toFixed(4)};${(Number(m.lat || 0) - oz).toFixed(4)};${qx.toFixed(5)};${qy.toFixed(5)};${qz.toFixed(5)};${qw.toFixed(5)};;1;1;1`);
   }
   return lines.join('\n') + '\n';
 }
@@ -241,20 +239,17 @@ function renderExport() {
   const p = $('#detail-panel'); if (!p || !cur) return;
   const ex = cur.exports || {}, spot = selectedMarker ? `${selectedMarker.label} (${Number(selectedMarker.lng).toFixed(1)}, ${Number(selectedMarker.lat).toFixed(1)}, Y=${Number(selectedMarker.y).toFixed(1)}m)` : 'Build center (click a piece in 3D first)';
   const multiBtn = builds.length > 1 ? `<button class="btn sm" id="copy-all-tsv" type="button">Copy All ${builds.length} Builds</button>` : '';
-  const prevTxt = previewKey === 'summary_tsv' ? (ex.summary_tsv || '') : (previewKey === 'pieces_tsv' ? (ex.pieces_tsv || '') : (previewKey === 'bom_markdown' ? (cur.bom_markdown || '') : (previewKey === 'agent_prompt_md' && ex.agent_prompt_md ? ex.agent_prompt_md : (cur.summary_markdown || cur.bom_markdown || ''))));
-  p.innerHTML = `<div class="toast" id="export-toast" role="status"></div>
-    <div class="exp-grid">
-      <div class="exp-card"><div><h4>Google Sheets &amp; Excel</h4><p>${esc(ex.sheets_formula_note || 'Click cell A1 in Google Sheets and paste — columns split automatically.')}</p></div>
-        <div class="actions"><button class="btn primary sm" id="copy-sheets-row" type="button">Copy Summary Row</button><button class="btn sm" id="copy-sheets-bom" type="button">Copy Piece Table</button>${multiBtn}<button class="btn sm" id="dl-csv" type="button">Download .csv</button></div></div>
-      <div class="exp-card"><div><h4>Prompt for Your AI Agent</h4><p>Pre-filled with dimensions, mobs, HP, FPS density, and event rule flags for ChatGPT, Claude, or Gemini.</p></div>
-        <div class="actions"><button class="btn primary sm" id="copy-agent" type="button">Copy Agent Review Prompt</button></div></div>
-      <div class="exp-card"><div><h4>Blueprint, Discord &amp; Quest Anchor</h4><p>Spot: ${esc(spot)}</p></div>
-        <div class="actions"><button class="btn sm" id="copy-summary" type="button">Copy Build Summary</button><button class="btn sm" id="copy-bom" type="button">Copy Materials</button><button class="btn sm" id="dl-blueprint" type="button">Download .blueprint</button><button class="btn sm" id="dl-rewind" type="button">Download .rewind</button><button class="btn sm" id="dl-anchor" type="button">Download Anchor JSON</button></div></div>
+  const prevTxt = previewKey === 'summary_tsv' ? (ex.summary_tsv || '') : previewKey === 'pieces_tsv' ? (ex.pieces_tsv || '') : previewKey === 'bom_markdown' ? (cur.bom_markdown || '') : (previewKey === 'agent_prompt_md' && ex.agent_prompt_md) ? ex.agent_prompt_md : (cur.summary_markdown || cur.bom_markdown || '');
+  p.innerHTML = `<div class="toast" id="export-toast" role="status"></div><div class="exp-grid">
+      <div class="exp-card"><div><h4>Google Sheets &amp; Excel</h4><p>${esc(ex.sheets_formula_note || 'Click cell A1 in Google Sheets and paste — columns split automatically.')}</p></div><div class="actions"><button class="btn primary sm" id="copy-sheets-row" type="button">Copy Summary Row</button><button class="btn sm" id="copy-sheets-bom" type="button">Copy Piece Table</button>${multiBtn}<button class="btn sm" id="dl-csv" type="button">Download .csv</button></div></div>
+      <div class="exp-card"><div><h4>Prompt for Your AI Agent</h4><p>Pre-filled with dimensions, mobs, HP, FPS density, and event rule flags for ChatGPT, Claude, or Gemini.</p></div><div class="actions"><button class="btn primary sm" id="copy-agent" type="button">Copy Agent Review Prompt</button></div></div>
+      <div class="exp-card"><div><h4>Blueprint, Discord &amp; Quest Anchor</h4><p>Spot: ${esc(spot)}</p></div><div class="actions"><button class="btn sm" id="copy-summary" type="button">Copy Build Summary</button><button class="btn sm" id="copy-bom" type="button">Copy Materials</button><button class="btn sm" id="dl-blueprint" type="button">Download .blueprint</button><button class="btn sm" id="dl-rewind" type="button">Download .rewind</button><button class="btn sm" id="dl-anchor" type="button">Download Anchor JSON</button></div></div>
     </div><pre class="md-preview" id="export-preview">${esc(prevTxt)}</pre>`;
 }
 function renderTab() {
   $$('.tab-btn').forEach(t => { const on = t.dataset.tab === activeTab; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
   if (activeTab === 'snapshot') renderSnapshot(); else if (activeTab === 'pieces') renderPieces(); else renderExport();
+  window.BuildWorkbench?.sync(cur);
 }
 const DEFAULT_FOOT = 'Drag to orbit · Right-drag or double-click a piece to move pivot · Scroll to zoom.';
 function renderProvenance(entry) {
@@ -302,6 +297,12 @@ function activateBuild(resp) {
   if (window.Build3D) { Build3D.setData(resp); Build3D.setViewMode('3d'); }
   applyBand(null, false);
   renderSpectral(); activeTab = 'snapshot'; renderTab();
+}
+function replaceBuild(nextResp, toastMsg = '') {
+  const prevTab = activeTab, ix = builds.indexOf(cur);
+  if (ix >= 0) builds[ix] = nextResp; else builds = [nextResp];
+  activateBuild(nextResp); activeTab = prevTab; renderTab();
+  if (toastMsg) { setBanner('info', toastMsg); showToast(toastMsg); }
 }
 function onResp(resp, append = false, raw = null) {
   if (raw) rawSources.set(resp, raw);
@@ -520,7 +521,7 @@ function wire() {
     if (e.target.id === 'copy-bom' && cur) { setP('bom_markdown', cur.bom_markdown || ''); return flashCopy(e.target, cur.bom_markdown, 'Copied full materials list — paste into Discord or a guild doc.'); }
     if (e.target.id === 'copy-summary' && cur) { setP('summary_markdown', cur.summary_markdown || ''); return flashCopy(e.target, cur.summary_markdown, 'Copied Discord handoff summary — paste straight into your guild build-review channel.'); }
     if (e.target.id === 'dl-blueprint' && cur) return dlBlob(getBlueprintText(cur), (cur.slice_id || 'build') + '.blueprint', 'text/plain;charset=utf-8');
-    if (e.target.id === 'dl-rewind' && cur && window.BuildEngine?.serializeRewind) return dlBlob(window.BuildEngine.serializeRewind(cur.markers || [], { noSupportWear: true }), (cur.slice_id || 'build') + '.rewind', 'application/octet-stream');
+    if (e.target.id === 'dl-rewind' && cur && window.BuildEngine?.serializeRewind) return dlBlob(window.BuildEngine.serializeRewind(cur.markers || [], { noSupportWear: true, header: cur._rewindHeader }), (cur.slice_id || 'build') + (cur._transforms?.length ? '-edited.rewind' : '.rewind'), 'application/octet-stream');
     if (e.target.id === 'dl-anchor' && cur) return dlBlob(buildSpatialAnchorJson(cur, selectedMarker), (cur.slice_id || 'build') + '-anchor.json', 'application/json');
   });
   document.addEventListener('input', e => {
@@ -551,10 +552,6 @@ function wire() {
   });
 }
 window.ValheimBuildApp = {
-  getPrefabCount: () => Object.keys(prefabMap).length,
-  prefabMap,
-  prefabReady,
-  getCatalog: () => catalogBuilds,
-  loadCatalogBuild,
+  getPrefabCount: () => Object.keys(prefabMap).length, prefabMap, prefabReady, getCatalog: () => catalogBuilds, loadCatalogBuild, replaceBuild,
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();

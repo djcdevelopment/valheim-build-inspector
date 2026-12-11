@@ -78,6 +78,7 @@
     if (!(0 < count && count <= 5000000)) throw new Error('Invalid rewind count');
     var pos = 20, markers = [], container_count = 0;
     for (var i = 0; i < count; i++) {
+      var recStart = pos;
       if (u8.length - pos < 87) throw new Error('Truncated rewind');
       pos += 47;
       var prefabHash = dv.getInt32(pos, true); pos += 4;
@@ -116,18 +117,20 @@
       }
       if (hasItems) container_count++;
       var prefab = (prefabMap && (prefabMap[prefabHash] || prefabMap[String(prefabHash)])) || ('hash_' + (prefabHash >>> 0).toString(16));
-      markers.push({ prefab: prefab, x: x, y: y, z: z, rot_y: rot_y, qx: qx, qy: qy, qz: qz, qw: qw });
+      markers.push({ prefab: prefab, x: x, y: y, z: z, rot_y: rot_y, qx: qx, qy: qy, qz: qz, qw: qw, _rawRewind: u8.slice(recStart, pos), _hasItems: hasItems });
     }
     var stem = (filename || '').replace(/\.rewind$/i, '');
     var slice_id = stem.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'rewind_slice';
-    return { markers: markers, slice_id: slice_id, container_count: container_count };
+    return { markers: markers, slice_id: slice_id, container_count: container_count, _rewindHeader: u8.slice(0, 20) };
   }
   function buildMarkers(raw) {
     var markers = [];
     for (var i = 0; i < raw.length; i++) {
       var m = raw[i];
-      var mk = { id: 'p' + i, prefab: m.prefab, label: humanize(m.prefab), category: categorize(m.prefab), kind: classifyKind(m.prefab), lat: m.z, lng: m.x, y: m.y, rot_y: round3(m.rot_y) };
+      var mk = { id: 'p' + i, prefab: m.prefab, label: humanize(m.prefab), category: categorize(m.prefab), kind: classifyKind(m.prefab), lat: m.z != null ? m.z : m.lat, lng: m.x != null ? m.x : m.lng, y: m.y, rot_y: round3(m.rot_y || 0) };
       if (isFinite(m.qx) && isFinite(m.qy) && isFinite(m.qz) && isFinite(m.qw)) { mk.qx = m.qx; mk.qy = m.qy; mk.qz = m.qz; mk.qw = m.qw; }
+      if (m._rawRewind) mk._rawRewind = m._rawRewind;
+      if (m._hasItems) mk._hasItems = true;
       markers.push(mk);
     }
     return markers;
@@ -311,13 +314,20 @@
     });
     bomLines.push('', 'Containers: ' + result.container_count);
     var flags = (mob && mob.rule_flags) || [];
+    var txLine = (result._transforms && result._transforms.length) ? ['- Workbench edits: ' + result._transforms.join(' · ')] : [];
+    var hasObjFlag = flags.some(function (f) { return f.rule === 'no_pickables' || f.rule === 'gold_dropping_mobs'; });
+    var hasFpsFlag = flags.some(function (f) { return f.rule === 'high_fps_zone_density'; });
+    var nextStep = !flags.length ? 'Ready for event staging — drop .rewind or .blueprint into Valheim.'
+      : (hasObjFlag && hasFpsFlag) ? 'Remove flagged pickables/gold mobs and reduce pieces in the >2,500/zone peak area, then re-export .rewind.'
+      : hasObjFlag ? 'Strip or replace flagged pickables/gold mobs (or use Workbench Strip & Download .rewind), then re-check.'
+      : 'Trim or shift pieces out of the >2,500/zone peak 64x64m area (click the flag in Q3 to highlight it in 3D).';
     var sumLines = [
       '# ' + result.slice_id + ' — Build Review Handoff', '',
       '- Structure: ' + health.structure_count.toLocaleString() + ' pieces (' + result.piece_count.toLocaleString() + ' total, ' + (mob ? mob.total_mobs : 0) + ' mobs / ' + (mob ? mob.total_hp : 0) + ' HP)',
       '- Footprint: ' + formatFootprint(footprint, bands),
       '- FPS risk: ' + health.fps_risk + ' (peak ' + health.peak_zone_pieces + '/zone) | Lights: ' + health.light_emitter_count + ' | Containers: ' + result.container_count
-    ].concat(formatRuleLines(mob), [
-      '- Next step: ' + (flags.length ? 'Remove or replace flagged pickables/gold mobs at the coordinates above, then re-export .rewind.' : 'Ready for event staging — drop .rewind or .blueprint into Valheim.'),
+    ].concat(txLine, formatRuleLines(mob), [
+      '- Next step: ' + nextStep,
       '', 'Top categories:'
     ]);
     spectrum.slice(0, 6).forEach(function (s) { sumLines.push('- ' + s.category + ': ' + s.count + ' (' + s.pct + '%)'); });
@@ -335,6 +345,29 @@
     var agent_prompt_md = '# Build Report: ' + result.slice_id + '\n\n- Pieces: ' + result.piece_count + ' (' + health.structure_count + ' structure, ' + health.npc_count + ' mobs, ' + health.world_vfx_count + ' VFX)\n- Footprint: ' + sizeStr + '\n- FPS risk: ' + health.fps_risk + ' (peak zone ' + health.peak_zone_pieces + ')\n- Containers: ' + result.container_count + '\n- Lights: ' + health.light_emitter_count + '\n- Enemy HP: ' + mob.total_hp + '\n' + formatRuleLines(mob).join('\n') + '\n- Top tier: ' + topTier + '\n\n## Top Materials\n' + rows.slice(0, 10).map(function (r) { return '- ' + r.piece + ': ' + r.count; }).join('\n');
     var sheets_formula_note = 'Click cell A1 in Google Sheets and press Ctrl+V / Cmd+V — columns split automatically.';
     return { summary_tsv: summary_tsv, pieces_tsv: pieces_tsv, pieces_csv: pieces_csv, agent_prompt_md: agent_prompt_md, sheets_formula_note: sheets_formula_note };
+  }
+  function analyzeMarkers(rawMarkers, sliceId, opts) {
+    opts = opts || {};
+    var markers = buildMarkers(rawMarkers);
+    var cCount = opts.container_count != null ? opts.container_count : markers.filter(function (m) {
+      if (m._hasItems) return true;
+      var lp = m.prefab.toLowerCase(); return lp.indexOf('chest') !== -1 || lp.indexOf('barrel') !== -1 || lp.indexOf('container') !== -1;
+    }).length;
+    var footprint = computeFootprint(markers);
+    var health = computeHealth(markers);
+    var materials = computeMaterials(markers);
+    var spectrum = computeSpectrum(markers);
+    var elev = computeElevation(markers);
+    var mob = computeMobProfile(markers, health.peak_zone_pieces);
+    var value = computeValueProfile(markers);
+    var result = { slice_id: sliceId || 'build', piece_count: markers.length, unique_piece_types: materials.length, container_count: cCount, structure_footprint: footprint, health: health, materials: materials, markers: markers, spectrum: spectrum, elevation_histogram: elev.histogram, elevation_bands: elev.bands, mob_profile: mob, value_profile: value, bom_markdown: '', summary_markdown: '', exports: null };
+    if (opts._rewindHeader) result._rewindHeader = opts._rewindHeader;
+    if (opts._transforms && opts._transforms.length) result._transforms = opts._transforms.slice();
+    var md = buildMarkdown(result, materials, health, spectrum, footprint, mob, elev.bands);
+    result.bom_markdown = md.bom_markdown;
+    result.summary_markdown = md.summary_markdown;
+    result.exports = buildExports(result, markers, materials, health, mob, value, footprint, elev.bands);
+    return result;
   }
   function parseBuildBytes(input, filename, prefabMap) {
     var u8 = input instanceof ArrayBuffer ? new Uint8Array(input) : input;
@@ -357,20 +390,7 @@
     if (isBlueprint) raw = parseBlueprint(u8, filename, prefabMap);
     else if (u8.length >= 20) raw = parseRewind(u8, filename, prefabMap);
     else throw new Error('Unrecognized build format');
-    var markers = buildMarkers(raw.markers);
-    var footprint = computeFootprint(markers);
-    var health = computeHealth(markers);
-    var materials = computeMaterials(markers);
-    var spectrum = computeSpectrum(markers);
-    var elev = computeElevation(markers);
-    var mob = computeMobProfile(markers, health.peak_zone_pieces);
-    var value = computeValueProfile(markers);
-    var result = { slice_id: raw.slice_id, piece_count: markers.length, unique_piece_types: materials.length, container_count: raw.container_count, structure_footprint: footprint, health: health, materials: materials, markers: markers, spectrum: spectrum, elevation_histogram: elev.histogram, elevation_bands: elev.bands, mob_profile: mob, value_profile: value, bom_markdown: '', summary_markdown: '', exports: null };
-    var md = buildMarkdown(result, materials, health, spectrum, footprint, mob, elev.bands);
-    result.bom_markdown = md.bom_markdown;
-    result.summary_markdown = md.summary_markdown;
-    result.exports = buildExports(result, markers, materials, health, mob, value, footprint, elev.bands);
-    return result;
+    return analyzeMarkers(raw.markers, raw.slice_id, { container_count: raw.container_count, _rewindHeader: raw._rewindHeader });
   }
   function getStableHashCode(str) {
     var s = String(str == null ? '' : str);
@@ -389,6 +409,31 @@
     var offsetZ = Number(opts.offsetZ || 0);
     var noSupportWear = Boolean(opts.noSupportWear);
     var count = markers.length;
+    if (markers.every(function (m) { return m._rawRewind instanceof Uint8Array && m._rawRewind.length >= 87; })) {
+      var totalLen = 20;
+      for (var k = 0; k < count; k++) totalLen += markers[k]._rawRewind.length;
+      var lbuf = new Uint8Array(totalLen), ldv = new DataView(lbuf.buffer);
+      if (opts.header instanceof Uint8Array && opts.header.length >= 20) lbuf.set(opts.header.subarray(0, 20), 0);
+      else { ldv.setInt32(0, 29, true); ldv.setFloat32(8, offsetX, true); ldv.setFloat32(12, offsetY, true); ldv.setFloat32(16, offsetZ, true); }
+      ldv.setInt32(4, count, true);
+      var lpos = 20;
+      for (var j = 0; j < count; j++) {
+        var lm = markers[j], raw = lm._rawRewind;
+        lbuf.set(raw, lpos);
+        var lpx = Number(lm.x != null ? lm.x : (lm.lng != null ? lm.lng : 0));
+        var lpy = Number(lm.y != null ? lm.y : 0);
+        var lpz = Number(lm.z != null ? lm.z : (lm.lat != null ? lm.lat : 0));
+        var lwx = offsetX + lpx, lwy = offsetY + lpy, lwz = offsetZ + lpz;
+        ldv.setInt32(lpos + 51, Math.floor((lwx + 32) / 64), true);
+        ldv.setInt32(lpos + 55, Math.floor((lwz + 32) / 64), true);
+        ldv.setFloat32(lpos + 59, lwx, true); ldv.setFloat32(lpos + 63, lwy, true); ldv.setFloat32(lpos + 67, lwz, true);
+        var lqx = isFinite(lm.qx) ? +lm.qx : 0, lqy = isFinite(lm.qy) ? +lm.qy : 0, lqz = isFinite(lm.qz) ? +lm.qz : 0, lqw = isFinite(lm.qw) ? +lm.qw : 1;
+        var llen = Math.sqrt(lqx * lqx + lqy * lqy + lqz * lqz + lqw * lqw) || 1;
+        ldv.setFloat32(lpos + 71, lqx / llen, true); ldv.setFloat32(lpos + 75, lqy / llen, true); ldv.setFloat32(lpos + 79, lqz / llen, true); ldv.setFloat32(lpos + 83, lqw / llen, true);
+        lpos += raw.length;
+      }
+      return lbuf;
+    }
     var recordSize = noSupportWear ? 118 : 94;
     var pkgLen = noSupportWear ? 102 : 78;
     var buf = new Uint8Array(20 + count * recordSize);
@@ -457,7 +502,7 @@
     }
     return buf;
   }
-  var BuildEngine = { parseBuildBytes: parseBuildBytes, classifyKind: classifyKind, categorize: categorize, humanize: humanize, getStableHashCode: getStableHashCode, serializeRewind: serializeRewind };
+  var BuildEngine = { parseBuildBytes: parseBuildBytes, analyzeMarkers: analyzeMarkers, classifyKind: classifyKind, categorize: categorize, humanize: humanize, getStableHashCode: getStableHashCode, serializeRewind: serializeRewind };
   if (typeof window !== 'undefined') window.BuildEngine = BuildEngine;
   if (typeof module !== 'undefined' && module.exports) module.exports = BuildEngine;
 })();
