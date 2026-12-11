@@ -1,6 +1,6 @@
 {
   "schema": "valheim-arch-catalog/v1",
-  "generated_at": "2026-12-11T07:25:48.2518369Z",
+  "generated_at": "2026-12-11T08:22:23.1597362Z",
   "source_repo": "djcdevelopment/valheim-arch-intake",
   "builds": [
     {
@@ -14,7 +14,7 @@
         "source_url": "https://www.loc.gov/item/pa1690/",
         "compilation_method": "parametric-habs",
         "method_note": "Parametric architectural study from HABS PA-1690 sheets (cantilevered terraces)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
         "piece_count": 671,
@@ -50,7 +50,7 @@
         "source_url": "https://www.loc.gov/item/sd0401/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS SD-401 F2 opening-aware weather shell (33 mm reconciliation)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
         "piece_count": 250,
@@ -86,7 +86,7 @@
         "source_url": "https://www.loc.gov/item/tn0304/",
         "compilation_method": "measured-fit",
         "method_note": "Relational Envelope v0 fit (7.95x7.47m, 43.9\u00B0 -\u003E 45\u00B0 Valheim roof, 21.6 mm max delta)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
         "piece_count": 76,
@@ -122,10 +122,10 @@
         "source_url": "https://www.loc.gov/item/ak0535/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS AK-535 fit (6.30x5.00m, eave 3.61m, ridge 4.43m -\u003E 26\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
-        "piece_count": 85,
+        "piece_count": 117,
         "footprint_m": [
           6.3,
           5,
@@ -140,11 +140,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-ak0535/build.blueprint",
-        "blueprint_sha256": "ecf736d18ed844ea985df019260419fce7a582b59462dda4091e7754c1ee4aae",
-        "blueprint_bytes": 6860,
+        "blueprint_sha256": "6a972fe6efee7a7a4252462aab25b1352e62590f8ccf033ec28a234f58054baf",
+        "blueprint_bytes": 9388,
         "rewind_url": "./builds/habs-ak0535/build.rewind",
-        "rewind_sha256": "5d8674e4aa3adb07448637164f3d680a45b450da9db7ed17446f1bd9761d6088",
-        "rewind_bytes": 10050
+        "rewind_sha256": "1e5060ba14769748ccf69184d4fb2e622d97d62ea6c4bb993eb6bce6f9f79d7a",
+        "rewind_bytes": 13826
       }
     },
     {
@@ -158,10 +158,10 @@
         "source_url": "https://www.loc.gov/item/tx1238/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS TX-1238 fit (18.07x5.67m, eave 3.95m, ridge 6.30m -\u003E 45\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
-        "piece_count": 203,
+        "piece_count": 265,
         "footprint_m": [
           18.07,
           5.67,
@@ -176,11 +176,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-tx1238/build.blueprint",
-        "blueprint_sha256": "db53ccc13b1e869d827c5f9915b111b9f03d2adb3645ed875c529d507ed94024",
-        "blueprint_bytes": 16576,
+        "blueprint_sha256": "a1f35860f12cd9dbd3759219ab07f2de1e88611c68bc5b0a35a6e0c0006eb8ba",
+        "blueprint_bytes": 21485,
         "rewind_url": "./builds/habs-tx1238/build.rewind",
-        "rewind_sha256": "16f7f7ae54bc22f5f634ecaf579949289c710462d8481558b3f4c262ba09f329",
-        "rewind_bytes": 23974
+        "rewind_sha256": "4a31e7da55404e2ce09e4e5271701feabee44295aa3eedfc3ff46a35338e4cd9",
+        "rewind_bytes": 31290
       }
     },
     {
@@ -194,7 +194,7 @@
         "source_url": "https://www.loc.gov/item/md2171/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS MD-2171 fit (14.22x15.17m, eave 2.66m, ridge 4.50m -\u003E 26\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
         "piece_count": 261,
@@ -230,10 +230,10 @@
         "source_url": "https://www.loc.gov/item/co0395/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 45\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
-        "piece_count": 375,
+        "piece_count": 589,
         "footprint_m": [
           24.38,
           8.81,
@@ -248,32 +248,104 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-co0395/build.blueprint",
-        "blueprint_sha256": "ca88d3a6a85111969b1c17c9bdb03b3a167b8664d55291e233f4324a8959fbda",
-        "blueprint_bytes": 30464,
+        "blueprint_sha256": "c4854053ac00777e6f9feb65a97f598aa75ae0304a0c40819635fcc1b7e8758d",
+        "blueprint_bytes": 47460,
         "rewind_url": "./builds/habs-co0395/build.rewind",
-        "rewind_sha256": "3152ec80db3c3a8749aaeeada9cd8c1389f2a60a5dff9f79441a08cf4770e987",
-        "rewind_bytes": 44270
+        "rewind_sha256": "a431a24f6815b576f29ab7b752718986f4f6d6db79442612c5e85616b00e1398",
+        "rewind_bytes": 69522
+      }
+    },
+    {
+      "id": "habs-ma0032",
+      "title": "Benjamin Dyer Barn",
+      "subtitle": "Benjamin Dyer Barn (HABS MA0032) \u00B7 4.8x4.4m 26\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS MA0032",
+        "source_url": "https://www.loc.gov/item/ma0032/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
+      },
+      "metrics": {
+        "piece_count": 51,
+        "footprint_m": [
+          4.75,
+          4.37,
+          2.59
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-ma0032/build.blueprint",
+        "blueprint_sha256": "0c71c7c43545e2f55b331ccf5a652bbf5e844d72ad6be18dc9ed62bb83672f41",
+        "blueprint_bytes": 4238,
+        "rewind_url": "./builds/habs-ma0032/build.rewind",
+        "rewind_sha256": "1291176457b0ec7924ba7a627ecc026a0904c93b1edd8cee00248c83975ab7ca",
+        "rewind_bytes": 6038
+      }
+    },
+    {
+      "id": "habs-pa0461",
+      "title": "Blair Cabin",
+      "subtitle": "Blair Cabin (HABS PA0461) \u00B7 3.7x3.3m 45\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS PA0461",
+        "source_url": "https://www.loc.gov/item/pa0461/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (3 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 45\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
+      },
+      "metrics": {
+        "piece_count": 31,
+        "footprint_m": [
+          3.68,
+          3.25,
+          3
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-pa0461/build.blueprint",
+        "blueprint_sha256": "548dd63b78f2ab368bf7d7c8c76930bc598f0a74feca1d13f55005d043fc96e6",
+        "blueprint_bytes": 2660,
+        "rewind_url": "./builds/habs-pa0461/build.rewind",
+        "rewind_sha256": "a34a40c4d95d3c06a0ed474eb9c629db302a89bfebad55af48230cc31b41fdc3",
+        "rewind_bytes": 3678
       }
     },
     {
       "id": "habs-sd0412",
       "title": "Cedar Pass Lodge",
-      "subtitle": "Cedar Pass Lodge (HABS SD0412) \u00B7 12.9x4.0m 26\u00B0 gable",
+      "subtitle": "Cedar Pass Lodge (HABS SD0412) \u00B7 4.0x2.6m 45\u00B0 gable",
       "curation_tier": "archive",
       "provenance": {
         "archive": "HABS",
         "archive_id": "HABS SD0412",
         "source_url": "https://www.loc.gov/item/sd0412/",
         "compilation_method": "measured-fit",
-        "method_note": "Cross-sheet OCR (2 sheets, 5 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 45\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
-        "piece_count": 117,
+        "piece_count": 36,
         "footprint_m": [
-          12.91,
           4.05,
-          2.51
+          2.57,
+          3
         ],
         "fps_risk": "Low"
       },
@@ -284,32 +356,32 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-sd0412/build.blueprint",
-        "blueprint_sha256": "fcb06a49b58452a40759904254a95f28d4cad23335cc40219d5738df56c9b70e",
-        "blueprint_bytes": 9583,
+        "blueprint_sha256": "6a2fed89df9834bb716ee3c3d0e0b7f2b337cb3351c6c4bcf93a4be0187f57a2",
+        "blueprint_bytes": 3108,
         "rewind_url": "./builds/habs-sd0412/build.rewind",
-        "rewind_sha256": "bbb28825d3ee0c4120c898b4fefaac94bd3d664ebe6a159a5ce88181db831d1a",
-        "rewind_bytes": 13826
+        "rewind_sha256": "62892a62bfdad1b593fa658d7e91eddc26d7190e0ab53813295bbb9abc36c5fd",
+        "rewind_bytes": 4268
       }
     },
     {
       "id": "habs-tn0305",
       "title": "The Hermitage",
-      "subtitle": "The Hermitage (HABS TN0305) \u00B7 9.1x5.6m 45\u00B0 gable",
+      "subtitle": "The Hermitage (HABS TN0305) \u00B7 9.1x5.6m 26\u00B0 gable",
       "curation_tier": "archive",
       "provenance": {
         "archive": "HABS",
         "archive_id": "HABS TN0305",
         "source_url": "https://www.loc.gov/item/tn0305/",
         "compilation_method": "measured-fit",
-        "method_note": "Cross-sheet OCR (2 sheets, 5 grounded obs via omen-swarm-phi4) -\u003E RelationalEnvelopeSolver (86.0 mm max delta, 45\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
-        "piece_count": 79,
+        "piece_count": 185,
         "footprint_m": [
           9.07,
           5.59,
-          3.8
+          6.9
         ],
         "fps_risk": "Low"
       },
@@ -320,11 +392,47 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-tn0305/build.blueprint",
-        "blueprint_sha256": "8f150f2bfe0d544d4209998d9f6bd7fc8ffaf5ecdd7bfb105c9306a0a5d87223",
-        "blueprint_bytes": 6610,
+        "blueprint_sha256": "dcb47672f444ebcf918b08f70c9480f5914a430804ba31d6bb96caa3cb2e51b8",
+        "blueprint_bytes": 14801,
         "rewind_url": "./builds/habs-tn0305/build.rewind",
-        "rewind_sha256": "ea765f8a794891cc5db5a152103313478ff98930f608af97bc99df917111fa7a",
-        "rewind_bytes": 9342
+        "rewind_sha256": "dabb74b92966e90ec66d8f6a05202fc82a8f27f1d0d8aefef4c470878a9c7ab0",
+        "rewind_bytes": 21850
+      }
+    },
+    {
+      "id": "habs-tn0306",
+      "title": "The Hermitage",
+      "subtitle": "The Hermitage (HABS TN0306) \u00B7 11.9x6.0m 26\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS TN0306",
+        "source_url": "https://www.loc.gov/item/tn0306/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
+      },
+      "metrics": {
+        "piece_count": 151,
+        "footprint_m": [
+          11.92,
+          5.99,
+          5
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-tn0306/build.blueprint",
+        "blueprint_sha256": "5381985787e219b9e5db1504cc2d29eae723f49a3e53308aedb775f816cfd1de",
+        "blueprint_bytes": 12163,
+        "rewind_url": "./builds/habs-tn0306/build.rewind",
+        "rewind_sha256": "d718e8f986ce9c230c508038b9ea3f071a56d69244f1daa76f23f34cf43526bf",
+        "rewind_bytes": 17838
       }
     },
     {
@@ -337,8 +445,8 @@
         "archive_id": "HABS TX1037",
         "source_url": "https://www.loc.gov/item/tx1037/",
         "compilation_method": "measured-fit",
-        "method_note": "Cross-sheet OCR (5 sheets, 5 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T07:25:48Z"
+        "method_note": "Cross-sheet OCR (5 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
       },
       "metrics": {
         "piece_count": 189,
@@ -361,6 +469,78 @@
         "rewind_url": "./builds/habs-tx1037/build.rewind",
         "rewind_sha256": "871ef533bfc4ca0501883666dd6d0ccdbc3e5b0e936e6ebd531b160baf77313c",
         "rewind_bytes": 22322
+      }
+    },
+    {
+      "id": "habs-mt0702",
+      "title": "Albert Stevens Homestead",
+      "subtitle": "Albert Stevens Homestead (HABS MT0702) \u00B7 3.6x3.2m 26\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS MT0702",
+        "source_url": "https://www.loc.gov/item/mt0702/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (4 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
+      },
+      "metrics": {
+        "piece_count": 91,
+        "footprint_m": [
+          3.61,
+          3.2,
+          6.3
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-mt0702/build.blueprint",
+        "blueprint_sha256": "ec7bb5b7ae82951539592cd47007bb1fa97aaed29381aa4d965b289e906e6b47",
+        "blueprint_bytes": 7408,
+        "rewind_url": "./builds/habs-mt0702/build.rewind",
+        "rewind_sha256": "856d13b9d243d1bdbdbdd64a22176d752e92d7bb28b665d08e0439d1528e2a0a",
+        "rewind_bytes": 10758
+      }
+    },
+    {
+      "id": "habs-va0044",
+      "title": "117 Cream Street (House)",
+      "subtitle": "117 Cream Street (House) (HABS VA0044) \u00B7 8.5x8.2m 26\u00B0 gable",
+      "curation_tier": "archive",
+      "provenance": {
+        "archive": "HABS",
+        "archive_id": "HABS VA0044",
+        "source_url": "https://www.loc.gov/item/va0044/",
+        "compilation_method": "measured-fit",
+        "method_note": "Cross-sheet OCR (5 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof)",
+        "compiled_at": "2026-12-11T08:22:23Z"
+      },
+      "metrics": {
+        "piece_count": 299,
+        "footprint_m": [
+          8.47,
+          8.17,
+          7.54
+        ],
+        "fps_risk": "Low"
+      },
+      "comfy_rules": {
+        "verdict": "pass",
+        "flags": [],
+        "checked_against": "comfy-e18-v1"
+      },
+      "artifacts": {
+        "blueprint_url": "./builds/habs-va0044/build.blueprint",
+        "blueprint_sha256": "df5afdbdd49827708f11c5a9248bb0374faa80bab52296fcc509a4252b55598b",
+        "blueprint_bytes": 23958,
+        "rewind_url": "./builds/habs-va0044/build.rewind",
+        "rewind_sha256": "55f40b75360c28eeecf47049a5d27c074bfdc5501166b8aed7e47c263e9796ea",
+        "rewind_bytes": 35302
       }
     }
   ]
