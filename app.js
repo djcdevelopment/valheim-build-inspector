@@ -3,7 +3,6 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let cur = null, builds = [], rawSources = new WeakMap();
 let activeCat = null, activePrefab = null, activeRule = null, activeBandId = null, activeTab = 'snapshot', selectedMarker = null, previewKey = 'agent_prompt_md';
-
 const prefabMap = Object.create(null);
 const prefabReady = fetch('./prefabs.json')
   .then(r => (r.ok ? r.json() : {}))
@@ -16,7 +15,7 @@ const prefabReady = fetch('./prefabs.json')
     return prefabMap;
   })
   .catch(() => prefabMap);
-
+let catalogBuilds = [], fallingwaterEntry = null;
 const showToast = msg => { const t = $('#export-toast'); if (t) { t.textContent = msg; t.classList.add('show'); } };
 const setBanner = (kind, msg) => {
   const b = $('#status-banner');
@@ -40,7 +39,6 @@ const dlBlob = (text, name, type) => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 };
-
 function tryParsePrefabJson(bytes, filename) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let first = 0;
@@ -67,7 +65,6 @@ function tryParsePrefabJson(bytes, filename) {
   }
   return null;
 }
-
 function buildSpatialAnchorJson(resp, marker) {
   if (typeof window.BuildEngine?.buildSpatialAnchor === 'function') {
     const out = window.BuildEngine.buildSpatialAnchor(resp, marker);
@@ -86,7 +83,6 @@ function buildSpatialAnchorJson(resp, marker) {
     rot_y: Number(m.rot_y || 0),
   }, null, 2);
 }
-
 function buildCsvFallback(resp) {
   const rows = [['prefab', 'label', 'category', 'count']];
   for (const m of (resp.materials || [])) {
@@ -95,7 +91,6 @@ function buildCsvFallback(resp) {
   }
   return rows.map(r => r.join(',')).join('\n') + '\n';
 }
-
 function getBlueprintText(resp) {
   const ex = resp?.exports || {};
   const direct = ex.blueprint || ex.blueprint_text || ex.planbuild_blueprint || resp?.blueprint_text;
@@ -128,7 +123,6 @@ function getBlueprintText(resp) {
   }
   return lines.join('\n') + '\n';
 }
-
 function clearHighlights(redraw = true) {
   activeCat = activePrefab = activeRule = null;
   if (redraw && window.Build3D) { Build3D.setHighlight(null); Build3D.setHighlightRule?.(null); }
@@ -255,6 +249,33 @@ function renderTab() {
   if (activeTab === 'snapshot') renderSnapshot(); else if (activeTab === 'pieces') renderPieces(); else renderExport();
 }
 const DEFAULT_FOOT = 'Drag to orbit · Right-drag or double-click a piece to move pivot · Scroll to zoom.';
+function renderProvenance(entry) {
+  const wsMeta = $('#ws-meta');
+  let el = $('#ws-provenance');
+  if (!el && wsMeta) {
+    el = document.createElement('span');
+    el.className = 'note';
+    el.id = 'ws-provenance';
+    el.hidden = true;
+    wsMeta.insertAdjacentElement('afterend', el);
+  }
+  if (!el) return;
+  if (!entry || !entry.provenance) { el.innerHTML = ''; el.hidden = true; return; }
+  const prov = entry.provenance;
+  const methodMap = { 'measured-fit': 'Measured HABS fit', 'parametric-habs': 'Parametric HABS study', 'in-game-capture': 'In-game Valheim capture' };
+  const methodLabel = methodMap[prov.compilation_method] || (prov.compilation_method ? String(prov.compilation_method) : '');
+  const archiveId = prov.archive_id ? String(prov.archive_id) : '';
+  const methodNote = prov.method_note ? String(prov.method_note) : '';
+  const srcUrl = prov.source_url || prov.url || '';
+  const parts = [methodLabel, archiveId, methodNote].filter(Boolean);
+  let html = parts.map(esc).join(' · ');
+  if (typeof srcUrl === 'string' && /^https?:\/\//i.test(srcUrl)) {
+    if (html) html += ' · ';
+    html += `<a href="${esc(srcUrl)}" target="_blank" rel="noopener">Source</a>`;
+  }
+  el.innerHTML = html;
+  el.hidden = !html;
+}
 function activateBuild(resp) {
   cur = resp; selectedMarker = null; clearHighlights(false);
   if ($('#selected-piece')) $('#selected-piece').textContent = DEFAULT_FOOT;
@@ -264,6 +285,7 @@ function activateBuild(resp) {
   $('#ws-title').textContent = resp.slice_id || 'Build';
   $('#ws-badge').textContent = (resp.cache_state || 'local').toUpperCase();
   $('#ws-meta').textContent = `${Number(h.structure_count ?? resp.piece_count ?? 0).toLocaleString()} structure · ${fp.width_m ?? 0}×${fp.depth_m ?? 0}×${fp.height_m ?? 0}m`;
+  renderProvenance(resp._catalogEntry || null);
   const ys = $('#y-slice'); if (ys) { ys.min = String(Math.floor(fp.min_y ?? 0)); ys.max = String(Math.ceil(fp.max_y ?? 100)); ys.value = ys.max; }
   if ($('#y-readout')) $('#y-readout').textContent = 'All floors';
   if ($('#toggle-world')) $('#toggle-world').checked = false;
@@ -281,7 +303,6 @@ function onResp(resp, append = false, raw = null) {
   }
   activateBuild(resp);
 }
-
 async function parseLocalBytes(bytes, filename) {
   await prefabReady;
   if (!window.BuildEngine || typeof window.BuildEngine.parseBuildBytes !== 'function') {
@@ -289,7 +310,6 @@ async function parseLocalBytes(bytes, filename) {
   }
   return await window.BuildEngine.parseBuildBytes(bytes, filename, prefabMap);
 }
-
 async function loadSample(filename = 'fallingwater.blueprint') {
   setBanner('info', `Loading ${filename}…`);
   try {
@@ -302,12 +322,65 @@ async function loadSample(filename = 'fallingwater.blueprint') {
     setBanner('err', `Could not load ${filename}: ` + e.message);
   }
 }
-
+async function loadCatalog() {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+  try {
+    const r = await fetch('./catalog.json', ctrl ? { signal: ctrl.signal } : undefined);
+    if (!r.ok) return [];
+    const data = await r.json();
+    if (!data || data.schema !== 'valheim-arch-catalog/v1' || !Array.isArray(data.builds) || !data.builds.length) return [];
+    catalogBuilds = data.builds;
+    fallingwaterEntry = catalogBuilds.find(b => b && typeof b.id === 'string' && b.id.toLowerCase().includes('fallingwater')) || null;
+    const feat = catalogBuilds.filter(b => b && b.curation_tier === 'featured');
+    const extras = (feat.length ? feat : catalogBuilds.slice(0, 4))
+      .filter(b => b && typeof b.id === 'string' && b.id.toLowerCase() !== 'fallingwater' && !b.id.toLowerCase().includes('fallingwater'))
+      .slice(0, 4);
+    const actions = document.querySelector('.dropbox .actions');
+    if (actions) {
+      $$('.catalog-pill', actions).forEach(b => b.remove());
+      const fw = $('#try-fallingwater');
+      for (const entry of extras) {
+        const btn = document.createElement('button');
+        btn.className = 'btn catalog-pill';
+        btn.type = 'button';
+        btn.dataset.catalogId = entry.id;
+        btn.textContent = entry.title || entry.id;
+        btn.addEventListener('click', () => loadCatalogBuild(entry));
+        if (fw && fw.nextSibling) fw.insertAdjacentElement('afterend', btn);
+        else actions.appendChild(btn);
+      }
+    }
+    return catalogBuilds;
+  } catch (e) {
+    return [];
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+async function loadCatalogBuild(entry) {
+  if (!entry) return;
+  const path = entry.files?.blueprint || entry.artifacts?.blueprint_url || entry.files?.rewind || entry.artifacts?.rewind_url;
+  if (!path) return;
+  const url = (/^(https?:|\.\/|\/)/.test(path)) ? path : ('./' + path);
+  const fname = path.split('/').pop() || (entry.id + '.blueprint');
+  setBanner('info', `Loading ${entry.title || entry.id}…`);
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const bytes = await r.arrayBuffer();
+    const resp = await parseLocalBytes(bytes, fname);
+    resp._catalogEntry = entry;
+    onResp(resp, false, { bytes, name: fname });
+    try { history.replaceState(null, '', '?build=' + encodeURIComponent(entry.id)); } catch (e) {}
+  } catch (e) {
+    setBanner('err', `Could not load ${entry.title || entry.id}: ` + e.message);
+  }
+}
 async function handleFiles(fileList) {
   const files = [...(fileList || [])];
   if (!files.length) return;
   await prefabReady;
-
   const prefabPayloads = [];
   const buildPayloads = [];
   for (const f of files) {
@@ -316,7 +389,6 @@ async function handleFiles(fileList) {
     if (dump) prefabPayloads.push({ name: f.name, dump });
     else buildPayloads.push({ name: f.name, bytes });
   }
-
   let mergedCount = 0;
   for (const { dump } of prefabPayloads) {
     for (const [hash, name] of dump.entries) {
@@ -324,8 +396,15 @@ async function handleFiles(fileList) {
       mergedCount++;
     }
   }
-
   if (buildPayloads.length > 0) {
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.has('build')) {
+        sp.delete('build');
+        const q = sp.toString();
+        history.replaceState(null, '', (location.pathname || '') + (q ? '?' + q : '') + (location.hash || ''));
+      }
+    } catch (e) {}
     for (let i = 0; i < buildPayloads.length; i++) {
       const { name, bytes } = buildPayloads[i];
       setBanner('info', `Inspecting ${name} locally (${i + 1}/${buildPayloads.length})…`);
@@ -348,6 +427,7 @@ async function handleFiles(fileList) {
         const src = rawSources.get(b);
         if (src) {
           const reparsed = await parseLocalBytes(src.bytes, src.name);
+          if (b._catalogEntry) reparsed._catalogEntry = b._catalogEntry;
           rawSources.set(reparsed, src);
           nextBuilds.push(reparsed);
         } else {
@@ -362,9 +442,8 @@ async function handleFiles(fileList) {
     }
   }
 }
-
 function wire() {
-  $('#try-fallingwater')?.addEventListener('click', () => loadSample('fallingwater.blueprint'));
+  $('#try-fallingwater')?.addEventListener('click', () => (fallingwaterEntry ? loadCatalogBuild(fallingwaterEntry) : loadSample('fallingwater.blueprint')));
   const fileInput = $('#rewind-file');
   fileInput?.addEventListener('change', e => {
     const fl = e.target.files;
@@ -374,7 +453,6 @@ function wire() {
   dropLabel?.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput?.click(); }
   });
-
   const dz = $('#drop-zone');
   let dragDepth = 0;
   document.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; dz?.classList.add('over'); });
@@ -386,7 +464,6 @@ function wire() {
     dz?.classList.remove('over');
     if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
   });
-
   const views = { 'view-3d': '3d', 'view-side': 'side', 'view-top': 'top' };
   Object.entries(views).forEach(([id, m]) => $('#' + id)?.addEventListener('click', () => {
     Object.keys(views).forEach(k => $('#' + k)?.classList.toggle('on', k === id));
@@ -449,15 +526,24 @@ function wire() {
         : DEFAULT_FOOT;
     });
   }
-  const params = new URLSearchParams(location.search);
-  const initSample = params.get('sample') || params.get('slice');
-  if (initSample === 'fallingwater') loadSample('fallingwater.blueprint');
+  loadCatalog().then(() => {
+    const params = new URLSearchParams(location.search);
+    const initBuild = params.get('build');
+    if (initBuild) {
+      const match = catalogBuilds.find(b => b && b.id === initBuild);
+      if (match) { loadCatalogBuild(match); return; }
+    }
+    const initSample = params.get('sample') || params.get('slice');
+    if (initSample === 'fallingwater') {
+      if (fallingwaterEntry) loadCatalogBuild(fallingwaterEntry);
+      else loadSample('fallingwater.blueprint');
+    }
+  });
 }
-
 window.ValheimBuildApp = {
   getPrefabCount: () => Object.keys(prefabMap).length,
   prefabMap,
   prefabReady,
+  getCatalog: () => catalogBuilds,
 };
-
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
