@@ -9,7 +9,9 @@ Zero-backend static Three.js 3D inspector for Valheim `.blueprint` and `.rewind`
 - **Survival `.rewind` Export:** Exported `.rewind` files MUST encode `m_noSupportWear` (bucket `p=3`, key `-1943636578`) as `0` so spawned builds experience real survival `WearNTear` physics.
 
 ## 2. Deterministic Oracles & Zero-KVM Proof
-- **JS Engine Oracle (`8/8`):** `python3 /home/derek/work/comfy-hub/oracles/verify_p0_build_engine_js.py --candidate build_engine.js`
-- **Catalog & UI Ownership Oracle (`6/6`):** `python3 /home/derek/work/comfy-hub/oracles/verify_p1_viewer_catalog.py --candidate app.js`
-- **Full Playwright E2E:** `python3 /home/derek/work/comfy-hub/oracles/verify_habs_viewer_e2e.py`
+- **Full Viewer & Catalog Playwright Suite (`4/4` suites, `21/21` checks, standalone Node 24 ESM):**
+  ```bash
+  /home/derek/.local/bin/node tests/verify-viewer.mjs --suite all
+  ```
+  Supports `--suite <all|drawer|cad|catalog|e2e>` and `--candidate <path.js>` in-memory swap (direct MechNet.Factory `schemaCheckCommand`, zero Python, zero `npm install`).
 - **Live In-World `1.0.32` Round-Trip:** Use the `valheim-autonomous-harness` skill (`/home/derek/.gemini/config/skills/valheim-autonomous-harness/SKILL.md`) and `/home/derek/work/deepnorthtesting/docs/AUTONOMOUS_INWORLD_HARNESS.md` to verify exported `.rewind` files directly inside live Valheim `1.0.32` with `WearNTear` physics + screenshot inspection. Never ask Derek to manually launch or test in-game.
