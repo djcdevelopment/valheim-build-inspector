@@ -247,7 +247,7 @@ function renderExport() {
       <div class="exp-card"><div><h4>Prompt for Your AI Agent</h4><p>Pre-filled with dimensions, mobs, HP, FPS density, and event rule flags for ChatGPT, Claude, or Gemini.</p></div>
         <div class="actions"><button class="btn primary sm" id="copy-agent" type="button">Copy Agent Review Prompt</button></div></div>
       <div class="exp-card"><div><h4>Blueprint, Discord &amp; Quest Anchor</h4><p>Spot: ${esc(spot)}</p></div>
-        <div class="actions"><button class="btn sm" id="copy-summary" type="button">Copy Build Summary</button><button class="btn sm" id="copy-bom" type="button">Copy Materials</button><button class="btn sm" id="dl-blueprint" type="button">Download .blueprint</button><button class="btn sm" id="dl-anchor" type="button">Download Anchor JSON</button></div></div>
+        <div class="actions"><button class="btn sm" id="copy-summary" type="button">Copy Build Summary</button><button class="btn sm" id="copy-bom" type="button">Copy Materials</button><button class="btn sm" id="dl-blueprint" type="button">Download .blueprint</button><button class="btn sm" id="dl-rewind" type="button">Download .rewind</button><button class="btn sm" id="dl-anchor" type="button">Download Anchor JSON</button></div></div>
     </div><pre class="md-preview" id="export-preview">${esc(prevTxt)}</pre>`;
 }
 function renderTab() {
@@ -433,6 +433,7 @@ function wire() {
     if (e.target.id === 'copy-bom' && cur) return flashCopy(e.target, cur.bom_markdown, 'Copied full materials list.');
     if (e.target.id === 'copy-summary' && cur) return flashCopy(e.target, cur.summary_markdown, 'Copied build summary for Discord.');
     if (e.target.id === 'dl-blueprint' && cur) return dlBlob(getBlueprintText(cur), (cur.slice_id || 'build') + '.blueprint', 'text/plain;charset=utf-8');
+    if (e.target.id === 'dl-rewind' && cur && window.BuildEngine?.serializeRewind) return dlBlob(window.BuildEngine.serializeRewind(cur.markers || [], { noSupportWear: true }), (cur.slice_id || 'build') + '.rewind', 'application/octet-stream');
     if (e.target.id === 'dl-anchor' && cur) return dlBlob(buildSpatialAnchorJson(cur, selectedMarker), (cur.slice_id || 'build') + '-anchor.json', 'application/json');
   });
   document.addEventListener('input', e => {

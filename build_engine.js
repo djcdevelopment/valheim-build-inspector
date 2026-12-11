@@ -53,12 +53,15 @@
         if (parts.length < 5) continue;
         var prefab = parts[0].trim(), x = +parts[2], y = +parts[3], z = +parts[4];
         if (!prefab || isNaN(x) || isNaN(y) || isNaN(z)) continue;
-        var rot_y = 0;
+        var rot_y = 0, qx = 0, qy = 0, qz = 0, qw = 1;
         if (parts.length >= 9) {
-          var qx = +parts[5], qy = +parts[6], qz = +parts[7], qw = +parts[8];
-          if (isFinite(qx) && isFinite(qy) && isFinite(qz) && isFinite(qw)) rot_y = Math.atan2(2 * (qw * qy + qx * qz), 1 - 2 * (qy * qy + qz * qz)) * 180 / Math.PI;
+          var pqx = +parts[5], pqy = +parts[6], pqz = +parts[7], pqw = +parts[8];
+          if (isFinite(pqx) && isFinite(pqy) && isFinite(pqz) && isFinite(pqw)) {
+            qx = pqx; qy = pqy; qz = pqz; qw = pqw;
+            rot_y = Math.atan2(2 * (qw * qy + qx * qz), 1 - 2 * (qy * qy + qz * qz)) * 180 / Math.PI;
+          }
         }
-        pieces.push({ prefab: prefab, x: x, y: y, z: z, rot_y: rot_y });
+        pieces.push({ prefab: prefab, x: x, y: y, z: z, rot_y: rot_y, qx: qx, qy: qy, qz: qz, qw: qw });
       }
     }
     if (!inPieces || pieces.length === 0) throw new Error('No #Pieces found in blueprint');
@@ -113,7 +116,7 @@
       }
       if (hasItems) container_count++;
       var prefab = (prefabMap && (prefabMap[prefabHash] || prefabMap[String(prefabHash)])) || ('hash_' + (prefabHash >>> 0).toString(16));
-      markers.push({ prefab: prefab, x: x, y: y, z: z, rot_y: rot_y });
+      markers.push({ prefab: prefab, x: x, y: y, z: z, rot_y: rot_y, qx: qx, qy: qy, qz: qz, qw: qw });
     }
     var stem = (filename || '').replace(/\.rewind$/i, '');
     var slice_id = stem.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'rewind_slice';
@@ -123,7 +126,9 @@
     var markers = [];
     for (var i = 0; i < raw.length; i++) {
       var m = raw[i];
-      markers.push({ id: 'p' + i, prefab: m.prefab, label: humanize(m.prefab), category: categorize(m.prefab), kind: classifyKind(m.prefab), lat: m.z, lng: m.x, y: m.y, rot_y: round3(m.rot_y) });
+      var mk = { id: 'p' + i, prefab: m.prefab, label: humanize(m.prefab), category: categorize(m.prefab), kind: classifyKind(m.prefab), lat: m.z, lng: m.x, y: m.y, rot_y: round3(m.rot_y) };
+      if (isFinite(m.qx) && isFinite(m.qy) && isFinite(m.qz) && isFinite(m.qw)) { mk.qx = m.qx; mk.qy = m.qy; mk.qz = m.qz; mk.qw = m.qw; }
+      markers.push(mk);
     }
     return markers;
   }
@@ -295,7 +300,92 @@
     result.exports = buildExports(result, markers, materials, health, mob, value, footprint);
     return result;
   }
-  var BuildEngine = { parseBuildBytes: parseBuildBytes, classifyKind: classifyKind, categorize: categorize, humanize: humanize };
+  function getStableHashCode(str) {
+    var s = String(str == null ? '' : str);
+    var h1 = 5381, h2 = 5381;
+    for (var i = 0; i < s.length; i += 2) {
+      h1 = ((((h1 << 5) + h1) | 0) ^ s.charCodeAt(i)) | 0;
+      if (i + 1 < s.length) h2 = ((((h2 << 5) + h2) | 0) ^ s.charCodeAt(i + 1)) | 0;
+    }
+    return (h1 + Math.imul(h2, 1566083941)) | 0;
+  }
+  function serializeRewind(markers, opts) {
+    if (!Array.isArray(markers) || markers.length === 0) throw new Error('markers must not be empty');
+    opts = opts || {};
+    var offsetX = Number(opts.offsetX || 0);
+    var offsetY = Number(opts.offsetY || 0);
+    var offsetZ = Number(opts.offsetZ || 0);
+    var noSupportWear = Boolean(opts.noSupportWear);
+    var count = markers.length;
+    var recordSize = noSupportWear ? 118 : 94;
+    var pkgLen = noSupportWear ? 102 : 78;
+    var buf = new Uint8Array(20 + count * recordSize);
+    var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    var pos = 0;
+    dv.setInt32(pos, 29, true); pos += 4;
+    dv.setInt32(pos, count, true); pos += 4;
+    dv.setFloat32(pos, offsetX, true); pos += 4;
+    dv.setFloat32(pos, offsetY, true); pos += 4;
+    dv.setFloat32(pos, offsetZ, true); pos += 4;
+    for (var i = 0; i < count; i++) {
+      var m = markers[i];
+      var prefab = String(m.prefab || '');
+      var prefabHash = /^hash_[0-9a-f]{1,8}$/i.test(prefab) ? (parseInt(prefab.slice(5), 16) | 0) : getStableHashCode(prefab);
+      dv.setUint32(pos, 1, true); dv.setUint32(pos + 4, 0, true); pos += 8;
+      dv.setUint32(pos, (i + 1) >>> 0, true); pos += 4;
+      dv.setInt32(pos, pkgLen, true); pos += 4;
+      dv.setUint32(pos, 0, true); pos += 4;
+      dv.setUint32(pos, 1, true); pos += 4;
+      buf[pos++] = 1;
+      dv.setUint32(pos, 1, true); dv.setUint32(pos + 4, 0, true); pos += 8;
+      dv.setUint32(pos, 1, true); dv.setUint32(pos + 4, 0, true); pos += 8;
+      dv.setInt32(pos, 0, true); pos += 4;
+      buf[pos++] = 2;
+      buf[pos++] = 0;
+      dv.setInt32(pos, prefabHash, true); pos += 4;
+      var px = Number(m.x != null ? m.x : (m.lng != null ? m.lng : 0));
+      var py = Number(m.y != null ? m.y : 0);
+      var pz = Number(m.z != null ? m.z : (m.lat != null ? m.lat : 0));
+      var wx = offsetX + px, wy = offsetY + py, wz = offsetZ + pz;
+      dv.setInt32(pos, Math.floor((wx + 32) / 64), true); pos += 4;
+      dv.setInt32(pos, Math.floor((wz + 32) / 64), true); pos += 4;
+      dv.setFloat32(pos, wx, true); pos += 4;
+      dv.setFloat32(pos, wy, true); pos += 4;
+      dv.setFloat32(pos, wz, true); pos += 4;
+      var qx, qy, qz, qw;
+      if (m.qx != null && m.qy != null && m.qz != null && m.qw != null &&
+          isFinite(m.qx) && isFinite(m.qy) && isFinite(m.qz) && isFinite(m.qw)) {
+        qx = +m.qx; qy = +m.qy; qz = +m.qz; qw = +m.qw;
+      } else {
+        var rad = (Number(m.rot_y || 0) * Math.PI / 180) * 0.5;
+        qx = 0; qy = Math.sin(rad); qz = 0; qw = Math.cos(rad);
+      }
+      var len = Math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw);
+      var nx, ny, nz, nw;
+      if (!(len > 1e-6)) { nx = 0; ny = 0; nz = 0; nw = 1; }
+      else { nx = qx / len; ny = qy / len; nz = qz / len; nw = qw / len; }
+      dv.setFloat32(pos, nx, true); pos += 4;
+      dv.setFloat32(pos, ny, true); pos += 4;
+      dv.setFloat32(pos, nz, true); pos += 4;
+      dv.setFloat32(pos, nw, true); pos += 4;
+      if (!noSupportWear) {
+        pos += 7;
+      } else {
+        buf[pos++] = 0;
+        buf[pos++] = 0;
+        buf[pos++] = 0;
+        buf[pos++] = 3;
+        dv.setInt32(pos, -310439593, true); pos += 4; dv.setInt32(pos, 1, true); pos += 4;
+        dv.setInt32(pos, 2128458598, true); pos += 4; dv.setInt32(pos, 1, true); pos += 4;
+        dv.setInt32(pos, -1943636578, true); pos += 4; dv.setInt32(pos, 1, true); pos += 4;
+        buf[pos++] = 0;
+        buf[pos++] = 0;
+        buf[pos++] = 0;
+      }
+    }
+    return buf;
+  }
+  var BuildEngine = { parseBuildBytes: parseBuildBytes, classifyKind: classifyKind, categorize: categorize, humanize: humanize, getStableHashCode: getStableHashCode, serializeRewind: serializeRewind };
   if (typeof window !== 'undefined') window.BuildEngine = BuildEngine;
   if (typeof module !== 'undefined' && module.exports) module.exports = BuildEngine;
 })();
