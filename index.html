@@ -122,6 +122,36 @@ input.mini-q{background:var(--bg);color:var(--ink);border:1px solid var(--line2)
 pre.md-preview{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font:12px/1.48 var(--mono);color:var(--ink);max-height:280px;overflow:auto;white-space:pre-wrap}
 footer{border-top:1px solid var(--line);padding:12px 18px;font-size:.81rem;color:var(--dim)}
 .foot-inner{max-width:64rem;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dropbox-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.gallery-toggle{border-color:rgba(215,168,110,.55);color:var(--wood);background:#152026}
+.gallery-toggle.open,.gallery-toggle:hover{border-color:var(--wood);background:rgba(215,168,110,.15);color:var(--ink)}
+.gallery-drawer{margin-top:10px;background:var(--paper);border:1px solid var(--line2);border-radius:10px;padding:13px 14px}
+.gallery-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.gallery-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gallery-filter{background:var(--bg);border:1px solid var(--line2);color:var(--muted);padding:4px 10px;border-radius:999px;font-size:.77rem;font-weight:600;cursor:pointer}
+.gallery-filter:hover,.gallery-filter.on{border-color:var(--wood);color:var(--wood);background:var(--panel)}
+.gallery-search-wrap{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.gallery-search-wrap input.mini-q{width:220px;max-width:60vw}
+.gallery-count{font-family:var(--mono);font-size:.75rem;color:var(--dim);white-space:nowrap}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gallery-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:border-color .15s,background .15s;text-align:left;color:var(--ink)}
+.gallery-card:hover{border-color:var(--wood);background:#121c22}
+.gallery-card.active{border-color:var(--amber);background:#152229;box-shadow:inset 3px 0 0 var(--amber)}
+.gallery-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.gallery-title{margin:0;font-size:.92rem;font-weight:700;color:var(--ink);line-height:1.25}
+.gallery-id{font-family:var(--mono);font-size:.69rem;color:var(--wood);background:rgba(215,168,110,.1);border:1px solid rgba(215,168,110,.32);border-radius:999px;padding:1px 7px;white-space:nowrap;flex:0 0 auto}
+.gallery-meta{font-family:var(--mono);font-size:.76rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.gallery-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.gallery-tag{font-family:var(--mono);font-size:.67rem;padding:1px 6px;border-radius:4px;border:1px solid var(--line2);color:var(--dim);background:var(--paper)}
+.gallery-tag.ver{color:var(--green);border-color:rgba(104,211,145,.35)}
+.gallery-tag.feat{color:var(--blue);border-color:rgba(117,201,241,.35)}
+.gallery-tag.loaded{color:var(--amber);border-color:rgba(246,196,83,.45)}
+.gallery-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font-size:.75rem;color:var(--dim)}
+.gallery-actions{display:flex;align-items:center;gap:8px}
+.gallery-copy{background:none;border:1px solid var(--line2);color:var(--muted);border-radius:5px;padding:2px 8px;font-size:.73rem;font-weight:600;cursor:pointer}
+.gallery-copy:hover{border-color:var(--wood);color:var(--ink)}
+.gallery-dl{font-family:var(--mono);font-size:.74rem;color:var(--blue)}
+.gallery-empty{padding:18px;text-align:center;color:var(--muted);font-size:.85rem;border:1px dashed var(--line2);border-radius:8px;grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -141,8 +171,12 @@ footer{border-top:1px solid var(--line);padding:12px 18px;font-size:.81rem;color
       <span class="sample-lbl">or try:</span>
       <button class="btn" id="try-fallingwater" type="button">Fallingwater (.blueprint)</button>
     </div>
-    <span class="note">100% client-side · files never leave your browser</span>
+    <div class="dropbox-right">
+      <span id="gallery-toggle-slot"></span>
+      <span class="note">100% client-side · files never leave your browser</span>
+    </div>
   </section>
+  <section class="gallery-drawer" id="gallery-drawer" aria-label="Historic Builds Gallery" hidden></section>
 
   <div class="banner info" id="status-banner" role="status" aria-live="polite"></div>
 
@@ -209,6 +243,7 @@ footer{border-top:1px solid var(--line);padding:12px 18px;font-size:.81rem;color
 <script src="./cad_mesh_gl.js"></script>
 <script src="./build_3d.js"></script>
 <script src="./build_engine.js"></script>
+<script src="./gallery_drawer.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
