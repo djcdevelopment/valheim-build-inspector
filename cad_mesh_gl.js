@@ -1,21 +1,27 @@
-// cad_mesh_gl.js — WebGL2 CAD solid renderer (quaternion-oriented, cached VBO)
+// cad_mesh_gl.js — WebGL2 CAD solid renderer (quaternion-oriented, fwidth edge creases, material contrast, cached VBO)
 window.CadMeshGL = (() => {
   const cache = new WeakMap();
   const VS = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNorm; layout(location=2) in vec3 aCol;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNorm; layout(location=2) in vec3 aCol; layout(location=3) in vec3 aEdge;
 uniform vec3 uPivot; uniform float uYaw,uPitch,uF,uW,uH,uD,uR,uSliceY;
-out vec3 vNorm; out vec3 vCol; out float vWorldY;
+out vec3 vNorm; out vec3 vCol; out vec3 vEdge; out float vWorldY;
 void main(){ vec3 dp=aPos-uPivot; float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);
 float x1=dp.x*cy-dp.z*sy; float z1=dp.x*sy+dp.z*cy; float y2=dp.y*cp+z1*sp;
 float zInto=-dp.y*sp+z1*cp; float d=uD+zInto; float zn=max(0.2,uD*0.01); float zf=max(1000.0,uD*8.0+uR*4.0);
 gl_Position=vec4(x1*(2.0*uF/uW),y2*(2.0*uF/uH),((zf+zn)*d-2.0*zf*zn)/(zf-zn),d);
-vNorm=aNorm; vCol=aCol; vWorldY=aPos.y; }`;
+vNorm=aNorm; vCol=aCol; vEdge=aEdge; vWorldY=aPos.y; }`;
   const FS = `#version 300 es
-precision highp float; in vec3 vNorm; in vec3 vCol; in float vWorldY; uniform float uSliceY; out vec4 fragColor;
+precision highp float; in vec3 vNorm; in vec3 vCol; in vec3 vEdge; in float vWorldY; uniform float uSliceY; out vec4 fragColor;
 void main(){ if(vWorldY>uSliceY) discard; vec3 n=normalize(gl_FrontFacing?vNorm:-vNorm);
-vec3 keyL=normalize(vec3(0.45,0.82,-0.35)); vec3 fillL=normalize(vec3(-0.6,0.35,0.7));
-float hemi=0.36+0.16*(n.y*0.5+0.5); float diff=max(dot(n,keyL),0.0)*0.58+max(dot(n,fillL),0.0)*0.18;
-fragColor=vec4(clamp(vCol*(hemi+diff),0.0,1.0),1.0); }`;
+vec3 keyL=normalize(vec3(0.46,0.82,-0.34)); vec3 fillL=normalize(vec3(-0.62,0.36,0.68));
+vec3 hemi=mix(vec3(0.30,0.33,0.38),vec3(0.50,0.52,0.55),n.y*0.5+0.5);
+vec3 diff=max(dot(n,keyL),0.0)*vec3(0.62,0.59,0.54)+max(dot(n,fillL),0.0)*vec3(0.16,0.19,0.23);
+float spec=pow(max(dot(n,normalize(keyL+vec3(0.0,0.35,-0.9))),0.0),22.0)*0.09;
+float edge=0.0;
+if(vEdge.z>0.5){ vec2 fw=max(fwidth(vEdge.xy),vec2(1e-4)); vec2 d=min(vEdge.xy,1.0-vEdge.xy)/fw; edge=1.0-smoothstep(0.45,1.35,min(d.x,d.y)); }
+else { vec3 bc=vec3(vEdge.x,vEdge.y,1.0-vEdge.x-vEdge.y); vec3 fw=max(fwidth(bc),vec3(1e-4)); vec3 d=bc/fw; edge=1.0-smoothstep(0.45,1.35,min(min(d.x,d.y),d.z)); }
+vec3 lit=clamp(vCol*(hemi+diff)+vec3(spec),0.0,1.0)*(1.0-edge*0.27);
+fragColor=vec4(lit,1.0); }`;
   function sh(gl, t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
   function getShape(prefab, shapes) {
     if (shapes && shapes[prefab]) return shapes[prefab];
@@ -35,6 +41,24 @@ fragColor=vec4(clamp(vCol*(hemi+diff),0.0,1.0),1.0); }`;
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
     return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
   }
+  function matHex(m, colors) {
+    if (m.kind === "npc") return "#34d399";
+    if (m.kind === "world_vfx") return "#68d391";
+    const p = (m.prefab || "").toLowerCase();
+    if (p.includes("crystal")) return "#8be4f8";
+    if (p.includes("blackmarble")) return "#525d6b";
+    if (p.includes("stone_floor") || p.includes("stone_stair")) return "#cec3b2";
+    if (p.includes("stone") || p.includes("hearth")) return "#9aa4ac";
+    if (p.includes("darkwood")) return "#875a3c";
+    if (p.includes("iron") || p.includes("cage") || p.includes("grate")) return "#7c8d9b";
+    if (p.includes("roof_top") || p.includes("ridge")) return "#5aa6d6";
+    if (p.includes("wall_roof")) return "#dfb47c";
+    if (p.includes("roof")) return "#76c4ef";
+    if (p.includes("window")) return "#99d2e2";
+    if (p.includes("door") || p.includes("gate") || p.includes("beam") || p.includes("pole") || p.includes("pillar")) return "#b17b4a";
+    if (p.includes("floor")) return "#c6965d";
+    return (colors && colors[m.category]) || "#d7a86e";
+  }
   function render(glCanvas, st) {
     let e = cache.get(glCanvas);
     if (!e) {
@@ -50,35 +74,41 @@ fragColor=vec4(clamp(vCol*(hemi+diff),0.0,1.0),1.0); }`;
       e = { gl, prog, u, vbo: gl.createBuffer(), version: -1, count: 0 };
       cache.set(glCanvas, e);
     }
-    const gl = e.gl, u = e.u;
-    const markers = st.markers || [];
+    const gl = e.gl, u = e.u, markers = st.markers || [];
     if (st.meshVersion !== e.version) {
-      let arr = new Float32Array(Math.max(1024, markers.length * 36) * 9), n = 0;
-      const pushV = (p, nm, c) => {
-        if (n + 9 > arr.length) { const b = new Float32Array(arr.length * 2); b.set(arr); arr = b; }
+      let arr = new Float32Array(Math.max(1024, markers.length * 36) * 12), n = 0;
+      const pushV = (p, nm, c, eg) => {
+        if (n + 12 > arr.length) { const b = new Float32Array(arr.length * 2); b.set(arr); arr = b; }
         arr[n++] = p[0]; arr[n++] = p[1]; arr[n++] = p[2];
         arr[n++] = nm[0]; arr[n++] = nm[1]; arr[n++] = nm[2];
         arr[n++] = c[0]; arr[n++] = c[1]; arr[n++] = c[2];
+        arr[n++] = eg[0]; arr[n++] = eg[1]; arr[n++] = eg[2];
       };
-      const tri = (a, b, c, col) => {
+      const norm = (a, b, c) => {
         const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
         const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
         const nx = aby * acz - abz * acy, ny = abz * acx - abx * acz, nz = abx * acy - aby * acx;
         const l = Math.hypot(nx, ny, nz) || 1;
-        const nm = [nx / l, ny / l, nz / l];
-        pushV(a, nm, col); pushV(b, nm, col); pushV(c, nm, col);
+        return [nx / l, ny / l, nz / l];
       };
-      const quad = (a, b, c, d, col) => { tri(a, b, c, col); tri(a, c, d, col); };
+      const tri = (a, b, c, col) => {
+        const nm = norm(a, b, c);
+        pushV(a, nm, col, [1, 0, 0]); pushV(b, nm, col, [0, 1, 0]); pushV(c, nm, col, [0, 0, 0]);
+      };
+      const quad = (a, b, c, d, col) => {
+        const nm = norm(a, b, c);
+        pushV(a, nm, col, [0, 0, 1]); pushV(b, nm, col, [1, 0, 1]); pushV(c, nm, col, [1, 1, 1]);
+        pushV(a, nm, col, [0, 0, 1]); pushV(c, nm, col, [1, 1, 1]); pushV(d, nm, col, [0, 1, 1]);
+      };
       const dark = hex("#141e24"), selC = hex("#fff4b8"), hiC = hex("#ff4d4f");
       let idx = 0;
       for (const m of markers) {
-        const kind = m.kind;
-        const base = kind === "npc" ? hex("#34d399") : kind === "world_vfx" ? hex("#68d391") : hex((st.colors && st.colors[m.category]) || "#8899aa");
+        const kind = m.kind, base = hex(matHex(m, st.colors));
         let col = base;
         if (st.selectedId && m.id === st.selectedId) col = selC;
         else if (st.anyHi && st.isMatch && st.isMatch(m)) col = hiC;
         else if (st.anyHi) col = [base[0] * 0.22 + dark[0] * 0.78, base[1] * 0.22 + dark[1] * 0.78, base[2] * 0.22 + dark[2] * 0.78];
-        else { const j = 0.93 + (((idx * 2654435761) >>> 0) % 15) * 0.01; col = [base[0] * j, base[1] * j, base[2] * j]; }
+        else { const j = 0.94 + (((idx * 2654435761) >>> 0) % 13) * 0.01; col = [base[0] * j, base[1] * j, base[2] * j]; }
         let qx = 0, qy = 0, qz = 0, qw = 1;
         if (Number.isFinite(m.qx) && Number.isFinite(m.qy) && Number.isFinite(m.qz) && Number.isFinite(m.qw)) {
           const nl = Math.hypot(m.qx, m.qy, m.qz, m.qw);
@@ -127,15 +157,16 @@ fragColor=vec4(clamp(vCol*(hemi+diff),0.0,1.0),1.0); }`;
         }
         idx++;
       }
-      e.count = n / 9; e.version = st.meshVersion;
+      e.count = n / 12; e.version = st.meshVersion;
       gl.bindBuffer(gl.ARRAY_BUFFER, e.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n), gl.STATIC_DRAW);
     }
     gl.useProgram(e.prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, e.vbo);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0); gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 12); gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 36, 24); gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 48, 0); gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 48, 12); gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 48, 24); gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 48, 36); gl.enableVertexAttribArray(3);
     gl.uniform3f(u.uPivot, st.cx, st.cy, st.cz);
     gl.uniform1f(u.uYaw, st.yaw || 0); gl.uniform1f(u.uPitch, st.pitch || 0);
     gl.uniform1f(u.uF, Math.min(glCanvas.width, glCanvas.height) * 0.98 * (st.zoom || 1));

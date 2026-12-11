@@ -286,6 +286,7 @@ function activateBuild(resp) {
   $('#ws-badge').textContent = (resp.cache_state || 'local').toUpperCase();
   $('#ws-meta').textContent = `${Number(h.structure_count ?? resp.piece_count ?? 0).toLocaleString()} structure · ${fp.width_m ?? 0}×${fp.depth_m ?? 0}×${fp.height_m ?? 0}m`;
   renderProvenance(resp._catalogEntry || null);
+  window.GalleryDrawer?.setActive(resp._catalogEntry?.id || null);
   const ys = $('#y-slice'); if (ys) { ys.min = String(Math.floor(fp.min_y ?? 0)); ys.max = String(Math.ceil(fp.max_y ?? 100)); ys.value = ys.max; }
   if ($('#y-readout')) $('#y-readout').textContent = 'All floors';
   if ($('#toggle-world')) $('#toggle-world').checked = false;
@@ -351,6 +352,7 @@ async function loadCatalog() {
         else actions.appendChild(btn);
       }
     }
+    window.GalleryDrawer?.init({ builds: catalogBuilds, onSelect: loadCatalogBuild });
     return catalogBuilds;
   } catch (e) {
     return [];
@@ -545,5 +547,6 @@ window.ValheimBuildApp = {
   prefabMap,
   prefabReady,
   getCatalog: () => catalogBuilds,
+  loadCatalogBuild,
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
