@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Valheim Build Inspector — 3D .rewind &amp; .blueprint Viewer</title>
+<style>
+:root{
+  --bg:#0b1013; --paper:#11191d; --panel:#162126; --line:#29373d; --line2:#3a4e57;
+  --ink:#edf5f2; --muted:#a8bab7; --dim:#8fa4a0;
+  --wood:#d7a86e; --amber:#f6c453; --green:#68d391; --blue:#75c9f1; --err:#e8735b; --violet:#b794f4;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--wood);text-decoration:none} a:hover{text-decoration:underline}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible,label[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+[hidden]{display:none !important}
+.wrap{max-width:64rem;width:100%;margin:0 auto;padding:28px 18px 30px;flex:1}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--wood)}
+.mark{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--wood);border-radius:5px;font-weight:700;font-size:.74rem}
+.nav-link{font-size:.85rem;color:var(--muted)}
+h1{margin:0 0 6px;font-size:clamp(1.4rem,3.2vw,1.95rem);line-height:1.18;letter-spacing:-.02em}
+.lead{margin:0 0 16px;color:var(--muted);max-width:46rem;font-size:.95rem}
+.dropbox{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;transition:border-color .15s,background .15s}
+.dropbox.drag,.dropbox.over{border-color:var(--amber);background:#152026}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:.84rem;font-weight:600;cursor:pointer;max-width:100%}
+.btn:hover{border-color:var(--wood)}
+.btn.primary{background:var(--wood);color:#120f0b;border-color:var(--wood)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.sm{padding:5px 10px;font-size:.79rem}
+.sample-lbl{font-size:.81rem;color:var(--dim)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.banner{margin-top:10px;padding:9px 13px;border-radius:7px;font-size:.86rem;display:none}
+.banner.show{display:block}
+.banner.err{background:rgba(232,115,91,.12);border:1px solid rgba(232,115,91,.45);color:#ffd2c8}
+.banner.warn{background:rgba(246,196,83,.1);border:1px solid rgba(246,196,83,.4);color:#fce3a4}
+.banner.info{background:rgba(117,201,241,.09);border:1px solid rgba(117,201,241,.35);color:#cfefff}
+#workspace{margin-top:18px}
+.tray{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:.8rem;color:var(--muted)}
+.tray-btn{background:var(--bg);border:1px solid var(--line2);color:var(--muted);padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:600;cursor:pointer}
+.tray-btn.on,.tray-btn:hover{border-color:var(--wood);color:var(--ink);background:var(--panel)}
+.ws-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ws-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ws-title h2{margin:0;font-size:1.18rem}
+.pill{font-family:var(--mono);font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.p-live{color:var(--green)} .p-warn{color:var(--amber)}
+.note{font-size:.82rem;color:var(--muted)}
+.viewer-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
+.viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;font-size:.82rem;color:var(--muted)}
+.viewer-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.viewer-controls label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:2px}
+.seg button{background:none;border:none;color:var(--muted);padding:4px 9px;border-radius:4px;font-size:.78rem;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--wood)}
+.canvas-wrap{position:relative;width:100%}
+#build-canvas{width:100%;max-width:100%;height:auto;display:block;background:#070c0f;border:1px solid var(--line);border-radius:7px;cursor:grab;touch-action:none}
+#build-canvas:active{cursor:grabbing}
+#map-tip{position:absolute;pointer-events:none;background:rgba(11,16,19,.95);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-size:.78rem;color:var(--ink);white-space:nowrap;z-index:5}
+.canvas-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:.78rem;color:var(--dim)}
+.spectral-wrap{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.spectral-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:.79rem;color:var(--muted)}
+.spectral-bar{display:flex;height:14px;width:100%;border-radius:5px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.spec-seg{height:100%;border:none;padding:0;cursor:pointer;transition:opacity .15s,filter .15s}
+.spec-seg:hover{filter:brightness(1.18)}
+.spec-seg.dim{opacity:.28}
+.spec-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.spec-chip{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid transparent;border-radius:5px;padding:2px 6px;color:var(--muted);cursor:pointer;font-size:.78rem}
+.spec-chip:hover,.spec-chip.on{border-color:var(--wood);color:var(--ink);background:var(--panel)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+.tab-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab-btn{background:var(--paper);border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;color:var(--muted);font-size:.84rem;font-weight:600;cursor:pointer}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.on{background:var(--panel);color:var(--wood);border-color:var(--wood)}
+.detail{background:var(--paper);border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;padding:15px}
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.detail-head h3{margin:0;font-size:.96rem}
+.quad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.quad-grid{grid-template-columns:1fr}}
+.quad{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.quad-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.quad-kicker{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--wood)}
+.quad-stat{font-family:var(--mono);font-size:.78rem;color:var(--ink);font-weight:700}
+.bar-list{display:flex;flex-direction:column;gap:5px}
+.bar-row{display:grid;grid-template-columns:minmax(95px,132px) 1fr auto;align-items:center;gap:8px;font-size:.8rem;background:none;border:none;padding:3px 5px;border-radius:5px;color:var(--ink);cursor:pointer;text-align:left;width:100%}
+.bar-row:hover,.bar-row.on{background:#152026}
+.bar-track{display:block;height:9px;background:#162126;border-radius:4px;overflow:hidden}
+.bar-fill{display:block;height:100%;border-radius:4px}
+.bar-num{font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
+.elev-chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:5px;height:112px;padding-top:10px}
+.elev-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;background:none;border:none;padding:0;cursor:pointer;color:var(--muted)}
+.elev-bar{width:100%;min-height:4px;border-radius:3px 3px 0 0;background:var(--blue);opacity:.78;transition:opacity .15s,background .15s}
+.elev-col:hover .elev-bar,.elev-col.on .elev-bar{background:var(--amber);opacity:1}
+.elev-lbl{font-family:var(--mono);font-size:.63rem;white-space:nowrap}
+@media (max-width:520px){.elev-lbl{font-size:.54rem;letter-spacing:-.04em}}
+.flag-list{display:flex;flex-direction:column;gap:5px}
+.flag{display:block;width:100%;text-align:left;font-family:inherit;font-size:.78rem;padding:6px 9px;border:none;border-radius:5px;border-left:3px solid var(--amber);background:#141d22;color:var(--ink);cursor:pointer}
+.flag:hover,.flag.on{background:#1c2930;border-left-color:var(--err)}
+.flag.info{border-left-color:var(--blue);color:var(--muted);cursor:default}
+.kpi-strip{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.kpi-strip strong{color:var(--ink)}
+.disc{font-size:.74rem;color:var(--dim);margin:2px 0 0}
+input.mini-q{background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;font-size:.83rem;width:100%;max-width:250px}
+.mat-list{max-height:330px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.mat-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:.84rem;cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;color:var(--ink)}
+.mat-row:last-child{border-bottom:none}
+.mat-row:hover{background:#152026}
+.mat-row.active{background:#1b2a31;border-left:3px solid var(--amber)}
+.mat-cat,.mc{color:var(--dim);font-size:.77rem;white-space:nowrap}
+.mat-cnt,.mn{font-family:var(--mono);color:var(--wood);font-weight:700;white-space:nowrap}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.exp-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.exp-card h4{margin:0;font-size:.88rem;color:var(--ink)}
+.exp-card p{margin:0;font-size:.79rem;color:var(--muted)}
+.toast{display:none;background:rgba(104,211,145,.12);border:1px solid rgba(104,211,145,.4);color:#c6f6d5;padding:8px 12px;border-radius:7px;font-size:.82rem;margin-bottom:10px}
+.toast.show{display:block}
+pre.md-preview{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font:12px/1.48 var(--mono);color:var(--ink);max-height:280px;overflow:auto;white-space:pre-wrap}
+footer{border-top:1px solid var(--line);padding:12px 18px;font-size:.81rem;color:var(--dim)}
+.foot-inner{max-width:64rem;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top-bar">
+    <div class="brand"><span class="mark">VB</span><span>Valheim Build Inspector</span></div>
+    <a class="nav-link" href="https://thunderstore.io/c/valheim/p/djcdevelopment/" target="_blank" rel="noopener">Companion Mod (BuildInspectorBridge)</a>
+  </div>
+  <h1>Drop your Valheim builds. Inspect in 3D.</h1>
+  <p class="lead">Drop one or more <code>.rewind</code>, <code>.blueprint</code>, or <code>prefab-dump.json</code> files to slice floors in 3D, check event rules, and export to Google Sheets or AI agents.</p>
+
+  <section class="dropbox" id="drop-zone">
+    <div class="actions">
+      <label class="btn primary" for="rewind-file" tabindex="0">Drop or pick .rewind / .blueprint files
+        <input class="sr-only" type="file" id="rewind-file" multiple>
+      </label>
+      <span class="sample-lbl">or try:</span>
+      <button class="btn" id="try-fallingwater" type="button">Fallingwater (.blueprint)</button>
+    </div>
+    <span class="note">100% client-side · files never leave your browser</span>
+  </section>
+
+  <div class="banner info" id="status-banner" role="status" aria-live="polite"></div>
+
+  <section id="workspace" hidden>
+    <div class="tray" id="build-tray" hidden></div>
+
+    <div class="ws-head">
+      <div class="ws-title">
+        <h2 id="ws-title">Build</h2>
+        <span class="pill p-live" id="ws-badge">LOCAL</span>
+        <span class="note" id="ws-meta"></span>
+      </div>
+      <div class="actions">
+        <button class="btn sm" id="dl-png" type="button">Save Spectrum PNG</button>
+      </div>
+    </div>
+
+    <div class="viewer-card">
+      <div class="viewer-bar">
+        <div class="viewer-controls">
+          <div class="seg" role="group" aria-label="Camera view">
+            <button type="button" id="view-3d" class="on">3D Orbit</button>
+            <button type="button" id="view-side">Side</button>
+            <button type="button" id="view-top">Top-Down</button>
+          </div>
+          <div class="seg" id="band-seg" role="group" aria-label="Elevation level" hidden></div>
+          <label>Floor slice <input type="range" id="y-slice" min="0" max="100" value="100" aria-label="Floor slice height"> <span id="y-readout">All floors</span></label>
+          <label><input type="checkbox" id="toggle-world"> Show NPCs &amp; World</label>
+        </div>
+        <button class="btn sm" id="reset-view" type="button">Reset Camera</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="build-canvas" width="940" height="430" tabindex="0" role="img" aria-label="Interactive 3D build viewer. Drag to orbit, right-drag or double-click a piece to move the rotation origin, click empty space or Reset Camera to clear, scroll to zoom."></canvas>
+        <div id="map-tip" hidden></div>
+      </div>
+      <div class="canvas-foot">
+        <span id="selected-piece">Drag to orbit · Right-drag or double-click a piece to move pivot · Scroll to zoom.</span>
+        <button class="btn sm" id="clear-filter" type="button" hidden>Clear Highlight</button>
+      </div>
+      <div class="spectral-wrap">
+        <div class="spectral-head">
+          <span><strong>Build Spectrum</strong> — click any band to light it up in 3D</span>
+          <span id="spectral-caption">All categories</span>
+        </div>
+        <div class="spectral-bar" id="spectral-bar"></div>
+        <div class="spec-legend" id="spectral-legend"></div>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Build breakdown">
+      <button class="tab-btn on" id="tab-snapshot" data-tab="snapshot" role="tab" aria-selected="true" type="button">4-Quadrant Snapshot</button>
+      <button class="tab-btn" id="tab-pieces" data-tab="pieces" role="tab" aria-selected="false" type="button">All Pieces</button>
+      <button class="tab-btn" id="tab-export" data-tab="export" role="tab" aria-selected="false" type="button">Export &amp; Integrations</button>
+    </div>
+    <div class="detail" id="detail-panel" role="tabpanel"></div>
+  </section>
+</main>
+<footer>
+  <div class="foot-inner">
+    <span>Valheim Build Inspector · 100% client-side · files never leave your browser</span>
+    <a href="https://thunderstore.io/c/valheim/p/djcdevelopment/" target="_blank" rel="noopener">BuildInspectorBridge on Thunderstore</a>
+  </div>
+</footer>
+<script src="./build_3d.js"></script>
+<script src="./build_engine.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
