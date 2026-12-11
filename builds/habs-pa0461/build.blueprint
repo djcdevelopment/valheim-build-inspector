@@ -1,6 +1,6 @@
 #Name:habs-pa0461
 #Creator:valheim-arch-intake
-#Description:Blair Cabin, Blair Road, Girard, Erie County, PA (HABS PA0461) — Phase 2 cross-sheet GPU+Solver fit
+#Description:Blair Cabin, Blair Road, Girard, Erie County, PA (HABS PA0461) — Wave 3 grounded architectural fit
 #Pieces
 wood_floor;BuildingWorkbench;1.0000;0.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;1.0000;0.0000;2.2510;0.0000;0.0000;0.0000;1.0000;
@@ -33,3 +33,7 @@ wood_pole2;BuildingWorkbench;0.0000;1.0000;0.0000;0.0000;0.0000;0.0000;1.0000;
 wood_pole2;BuildingWorkbench;3.6830;1.0000;0.0000;0.0000;0.0000;0.0000;1.0000;
 wood_pole2;BuildingWorkbench;0.0000;1.0000;3.2510;0.0000;0.0000;0.0000;1.0000;
 wood_pole2;BuildingWorkbench;3.6830;1.0000;3.2510;0.0000;0.0000;0.0000;1.0000;
+stone_wall_2x1;BuildingWorkbench;4.1830;0.5000;1.6255;0.0000;0.7071;0.0000;0.7071;
+stone_pillar;BuildingWorkbench;4.1830;1.0000;1.6255;0.0000;0.0000;0.0000;1.0000;
+stone_pillar;BuildingWorkbench;4.1830;3.0000;1.6255;0.0000;0.0000;0.0000;1.0000;
+stone_pillar;BuildingWorkbench;4.1830;5.0000;1.6255;0.0000;0.0000;0.0000;1.0000;
