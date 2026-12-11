@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let cur = null, builds = [], rawSources = new WeakMap();
-let activeCat = null, activePrefab = null, activeRule = null, activeBandId = null, activeTab = 'snapshot', selectedMarker = null, previewKey = 'agent_prompt_md';
+let activeCat = null, activePrefab = null, activeRule = null, activeBandId = null, activeTab = 'snapshot', selectedMarker = null, previewKey = 'summary_markdown';
 const prefabMap = Object.create(null);
 const prefabReady = fetch('./prefabs.json')
   .then(r => (r.ok ? r.json() : {}))
@@ -149,9 +149,17 @@ function selectPrefab(prefab) {
 function selectRule(rule, label) {
   const next = activeRule === rule ? null : rule; clearHighlights(false); activeRule = next;
   if (window.Build3D?.setHighlightRule) {
-    const n = Build3D.setHighlightRule(activeRule);
-    if (activeRule && (activeRule === 'no_pickables' || activeRule === 'gold_dropping_mobs') && $('#toggle-world')) $('#toggle-world').checked = true;
-    if ($('#spectral-caption')) $('#spectral-caption').textContent = activeRule ? `Highlighting ${label || activeRule} (${n} in 3D)` : 'All categories';
+    if (activeRule && (activeRule === 'no_pickables' || activeRule === 'gold_dropping_mobs')) { if ($('#toggle-world')) $('#toggle-world').checked = true; Build3D.setShowWorld(true); }
+    let n = Build3D.setHighlightRule(activeRule);
+    if (activeRule && n === 0) { const ys = $('#y-slice'); if (ys && Number(ys.value) < Number(ys.max)) { setYMax(ys.max); n = Build3D.setHighlightRule(activeRule); } }
+    const fl = (cur?.mob_profile?.rule_flags || []).find(f => f.rule === activeRule);
+    if (activeRule && n === 0 && (cur?.elevation_bands?.length || 0) > 1) {
+      const sy = fl?.samples?.[0]?.y;
+      const tb = sy != null ? cur.elevation_bands.find(b => sy >= b.y_min - 50 && sy <= b.y_max + 50) : null;
+      applyBand(tb ? tb.id : 'all', false); n = Build3D.setHighlightRule(activeRule);
+    }
+    if ($('#spectral-caption')) $('#spectral-caption').textContent = activeRule ? `Highlighting ${fl?.label || label || activeRule} (${n} in 3D)${fl?.summary ? ': ' + fl.summary : ''}` : 'All categories';
+    if (activeRule) $('.viewer-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   if ($('#clear-filter')) $('#clear-filter').hidden = !activeRule;
   $$('.flag[data-rule], .bar-row[data-rule]').forEach(b => b.classList.toggle('on', b.dataset.rule === activeRule));
@@ -233,7 +241,7 @@ function renderExport() {
   const p = $('#detail-panel'); if (!p || !cur) return;
   const ex = cur.exports || {}, spot = selectedMarker ? `${selectedMarker.label} (${Number(selectedMarker.lng).toFixed(1)}, ${Number(selectedMarker.lat).toFixed(1)}, Y=${Number(selectedMarker.y).toFixed(1)}m)` : 'Build center (click a piece in 3D first)';
   const multiBtn = builds.length > 1 ? `<button class="btn sm" id="copy-all-tsv" type="button">Copy All ${builds.length} Builds</button>` : '';
-  const prevTxt = previewKey === 'summary_tsv' ? (ex.summary_tsv || '') : (previewKey === 'pieces_tsv' ? (ex.pieces_tsv || '') : (previewKey === 'agent_prompt_md' && ex.agent_prompt_md ? ex.agent_prompt_md : (cur.bom_markdown || cur.summary_markdown || '')));
+  const prevTxt = previewKey === 'summary_tsv' ? (ex.summary_tsv || '') : (previewKey === 'pieces_tsv' ? (ex.pieces_tsv || '') : (previewKey === 'bom_markdown' ? (cur.bom_markdown || '') : (previewKey === 'agent_prompt_md' && ex.agent_prompt_md ? ex.agent_prompt_md : (cur.summary_markdown || cur.bom_markdown || ''))));
   p.innerHTML = `<div class="toast" id="export-toast" role="status"></div>
     <div class="exp-grid">
       <div class="exp-card"><div><h4>Google Sheets &amp; Excel</h4><p>${esc(ex.sheets_formula_note || 'Click cell A1 in Google Sheets and paste — columns split automatically.')}</p></div>
@@ -509,8 +517,8 @@ function wire() {
     }
     if (e.target.id === 'dl-csv' && cur) return dlBlob(ex.pieces_csv || buildCsvFallback(cur), (cur.slice_id || 'build') + '-pieces.csv', 'text/csv;charset=utf-8');
     if (e.target.id === 'copy-agent' && ex.agent_prompt_md) { setP('agent_prompt_md', ex.agent_prompt_md); return flashCopy(e.target, ex.agent_prompt_md, 'Copied agent prompt — paste into ChatGPT, Claude, or Gemini.'); }
-    if (e.target.id === 'copy-bom' && cur) return flashCopy(e.target, cur.bom_markdown, 'Copied full materials list.');
-    if (e.target.id === 'copy-summary' && cur) return flashCopy(e.target, cur.summary_markdown, 'Copied build summary for Discord.');
+    if (e.target.id === 'copy-bom' && cur) { setP('bom_markdown', cur.bom_markdown || ''); return flashCopy(e.target, cur.bom_markdown, 'Copied full materials list — paste into Discord or a guild doc.'); }
+    if (e.target.id === 'copy-summary' && cur) { setP('summary_markdown', cur.summary_markdown || ''); return flashCopy(e.target, cur.summary_markdown, 'Copied Discord handoff summary — paste straight into your guild build-review channel.'); }
     if (e.target.id === 'dl-blueprint' && cur) return dlBlob(getBlueprintText(cur), (cur.slice_id || 'build') + '.blueprint', 'text/plain;charset=utf-8');
     if (e.target.id === 'dl-rewind' && cur && window.BuildEngine?.serializeRewind) return dlBlob(window.BuildEngine.serializeRewind(cur.markers || [], { noSupportWear: true }), (cur.slice_id || 'build') + '.rewind', 'application/octet-stream');
     if (e.target.id === 'dl-anchor' && cur) return dlBlob(buildSpatialAnchorJson(cur, selectedMarker), (cur.slice_id || 'build') + '-anchor.json', 'application/json');

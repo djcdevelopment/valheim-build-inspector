@@ -189,7 +189,10 @@
     var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
     if (hi === lo) hi = lo + 1;
     var step = (hi - lo) / 8, bins = [];
-    for (var i = 0; i < 8; i++) bins.push({ bin_index: i, y_min: round2(lo + i * step), y_max: round2(lo + (i + 1) * step), label: 'Bin ' + (i + 1), count: 0, pct: 0 });
+    for (var i = 0; i < 8; i++) {
+      var y0 = round2(lo + i * step), y1 = round2(lo + (i + 1) * step);
+      bins.push({ bin_index: i, y_min: y0, y_max: y1, label: '≤' + Math.round(y1) + 'm', count: 0, pct: 0 });
+    }
     ys.forEach(function (y) { var idx = Math.min(7, Math.floor((y - lo) / step)); bins[idx].count++; });
     bins.forEach(function (b) { b.pct = round2(b.count / ys.length * 100); });
     return bins;
@@ -217,9 +220,13 @@
   function computeMobProfile(markers, peak_zone_pieces) {
     var mobs = markers.filter(function (m) { return m.kind === 'npc'; });
     var total_hp = 0, hostile_hp = 0, hostile_count = 0, neutral_count = 0, goldMobs = 0;
-    var breakdown = {}, goldPrefabs = {}, pickableCount = 0, pickablePrefabs = {};
+    var breakdown = {}, goldPrefabs = {}, goldSamples = [], pickableCount = 0, pickablePrefabs = {}, pickableSamples = [];
     markers.forEach(function (m) {
-      if (m.prefab.toLowerCase().indexOf('pickable_') === 0) { pickableCount++; pickablePrefabs[m.prefab] = true; }
+      if (m.prefab.toLowerCase().indexOf('pickable_') === 0) {
+        pickableCount++;
+        pickablePrefabs[m.prefab] = (pickablePrefabs[m.prefab] || 0) + 1;
+        if (pickableSamples.length < 5) pickableSamples.push({ prefab: m.prefab, label: m.label, x: Math.round(m.lng), y: Math.round(m.y), z: Math.round(m.lat) });
+      }
     });
     mobs.forEach(function (m) {
       var p = m.prefab.toLowerCase(), entry = MOB_TABLE[p];
@@ -228,18 +235,25 @@
       var hp = entry[0], disp = entry[1], drops = entry[2];
       total_hp += hp;
       if (disp === 'hostile') { hostile_count++; hostile_hp += hp; } else neutral_count++;
-      if (drops) { goldMobs++; goldPrefabs[m.prefab] = true; }
+      if (drops) {
+        goldMobs++;
+        goldPrefabs[m.prefab] = (goldPrefabs[m.prefab] || 0) + 1;
+        if (goldSamples.length < 5) goldSamples.push({ prefab: m.prefab, label: m.label, x: Math.round(m.lng), y: Math.round(m.y), z: Math.round(m.lat) });
+      }
       var key = m.prefab;
       if (!breakdown[key]) breakdown[key] = { prefab: m.prefab, label: humanize(m.prefab), count: 0, disposition: disp, base_hp: hp, est_hp: 0, total_hp: 0, drops_gold: drops };
       breakdown[key].count++;
       breakdown[key].total_hp += hp;
       breakdown[key].est_hp = breakdown[key].total_hp;
     });
+    function topSummary(map) {
+      return Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, 4).map(function (k) { return humanize(k) + ' ×' + map[k]; }).join(', ');
+    }
     var bd = Object.keys(breakdown).map(function (k) { return breakdown[k]; }).sort(function (a, b) { return b.count - a.count || b.total_hp - a.total_hp; });
     var flags = [];
-    if (pickableCount > 0) flags.push({ rule: 'no_pickables', severity: 'warn', label: 'Respawning pickables', message: pickableCount + ' respawning pickable(s) found — event rules forbid respawning pickables.', count: pickableCount, prefabs: Object.keys(pickablePrefabs) });
-    if (goldMobs > 0) flags.push({ rule: 'gold_dropping_mobs', severity: 'warn', label: 'Gold-dropping mobs', message: goldMobs + ' gold-dropping mob(s) placed — event rules forbid gold drops.', count: goldMobs, prefabs: Object.keys(goldPrefabs) });
-    if (peak_zone_pieces >= 2500) flags.push({ rule: 'high_fps_zone_density', severity: 'warn', label: 'High FPS zone density', message: 'Peak zone has ' + peak_zone_pieces + ' pieces (>= 2,500 High FPS risk threshold).', count: peak_zone_pieces, prefabs: ['zone_density'] });
+    if (pickableCount > 0) flags.push({ rule: 'no_pickables', severity: 'warn', label: 'Respawning pickables', message: pickableCount + ' respawning pickable(s) found (' + topSummary(pickablePrefabs) + ') — click to locate in 3D.', count: pickableCount, prefabs: Object.keys(pickablePrefabs), counts: pickablePrefabs, summary: topSummary(pickablePrefabs), samples: pickableSamples });
+    if (goldMobs > 0) flags.push({ rule: 'gold_dropping_mobs', severity: 'warn', label: 'Gold-dropping mobs', message: goldMobs + ' gold-dropping mob(s) placed (' + topSummary(goldPrefabs) + ') — click to locate in 3D.', count: goldMobs, prefabs: Object.keys(goldPrefabs), counts: goldPrefabs, summary: topSummary(goldPrefabs), samples: goldSamples });
+    if (peak_zone_pieces >= 2500) flags.push({ rule: 'high_fps_zone_density', severity: 'warn', label: 'High FPS zone density', message: 'Peak zone has ' + peak_zone_pieces + ' pieces (>= 2,500 High FPS risk threshold) — click to locate peak zone.', count: peak_zone_pieces, prefabs: ['zone_density'], summary: peak_zone_pieces + ' pcs/zone', samples: [] });
     return { total_mobs: mobs.length, hostile_count: hostile_count, neutral_count: neutral_count, total_hp: total_hp, hostile_hp: hostile_hp, breakdown: bd, rule_flags: flags };
   }
   function computeValueProfile(markers) {
@@ -269,7 +283,25 @@
     return { total_score: total_score, tiers: tierArr, source_note: 'Vanilla Valheim material tier estimate from ' + struct.length + ' structure pieces.' };
   }
   function csvCell(s) { s = String(s); if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"'; return s; }
-  function buildMarkdown(result, materials, health, spectrum, footprint) {
+  function formatFootprint(footprint, bands) {
+    if (bands && bands.length > 1) {
+      var prim = bands.filter(function (b) { return b.is_primary; })[0] || bands[0];
+      var rest = bands.filter(function (b) { return b !== prim; }).map(function (b) { return b.label + ' (' + b.count + ' pcs, ' + Math.round(b.height_m) + 'm)'; }).join(' + ');
+      return footprint.width_m + 'x' + footprint.depth_m + 'x' + Math.round(prim.height_m) + 'm (' + prim.label + ') + ' + rest;
+    }
+    return footprint.width_m + 'x' + footprint.depth_m + 'x' + footprint.height_m + 'm';
+  }
+  function formatRuleLines(mob) {
+    var flags = (mob && mob.rule_flags) || [];
+    if (!flags.length) return ['- Event Rules: PASS (no respawning pickables, gold-dropping mobs, or >2,500/zone FPS spikes)'];
+    var out = ['- Event Rules: NEEDS FIX (' + flags.length + ' warning' + (flags.length > 1 ? 's' : '') + ')'];
+    flags.forEach(function (f) {
+      var coords = (f.samples || []).slice(0, 3).map(function (s) { return s.label + ' @ (' + s.x + ', ' + s.y + ', ' + s.z + ')'; }).join('; ');
+      out.push('  - ' + f.label + ' (' + f.count + '): ' + (f.summary || f.rule) + (coords ? ' | e.g. ' + coords : ''));
+    });
+    return out;
+  }
+  function buildMarkdown(result, materials, health, spectrum, footprint, mob, bands) {
     var groups = {};
     materials.forEach(function (m) { if (!groups[m.category]) groups[m.category] = { count: 0, items: [] }; groups[m.category].count += m.count; groups[m.category].items.push(m); });
     var bomLines = ['# Build Materials — ' + result.slice_id, '', '**Total pieces:** ' + result.piece_count + ' (' + result.unique_piece_types + ' types)'];
@@ -278,25 +310,29 @@
       groups[cat].items.forEach(function (it) { bomLines.push('- ' + it.label + ' x' + it.count); });
     });
     bomLines.push('', 'Containers: ' + result.container_count);
+    var flags = (mob && mob.rule_flags) || [];
     var sumLines = [
-      '# ' + result.slice_id + ' — Build Summary', '',
-      'Structure: ' + health.structure_count + ' pieces (' + result.piece_count + ' total)',
-      'Size: ' + footprint.width_m + 'x' + footprint.depth_m + 'x' + footprint.height_m + ' m | FPS risk: ' + health.fps_risk + ' (peak ' + health.peak_zone_pieces + '/zone)',
-      'Containers: ' + result.container_count + ' | Lights: ' + health.light_emitter_count, '',
-      'Top categories:'
-    ];
+      '# ' + result.slice_id + ' — Build Review Handoff', '',
+      '- Structure: ' + health.structure_count.toLocaleString() + ' pieces (' + result.piece_count.toLocaleString() + ' total, ' + (mob ? mob.total_mobs : 0) + ' mobs / ' + (mob ? mob.total_hp : 0) + ' HP)',
+      '- Footprint: ' + formatFootprint(footprint, bands),
+      '- FPS risk: ' + health.fps_risk + ' (peak ' + health.peak_zone_pieces + '/zone) | Lights: ' + health.light_emitter_count + ' | Containers: ' + result.container_count
+    ].concat(formatRuleLines(mob), [
+      '- Next step: ' + (flags.length ? 'Remove or replace flagged pickables/gold mobs at the coordinates above, then re-export .rewind.' : 'Ready for event staging — drop .rewind or .blueprint into Valheim.'),
+      '', 'Top categories:'
+    ]);
     spectrum.slice(0, 6).forEach(function (s) { sumLines.push('- ' + s.category + ': ' + s.count + ' (' + s.pct + '%)'); });
     return { bom_markdown: bomLines.join('\n'), summary_markdown: sumLines.join('\n') };
   }
-  function buildExports(result, markers, materials, health, mob, value, footprint) {
+  function buildExports(result, markers, materials, health, mob, value, footprint, bands) {
     var topTier = value.tiers.length ? value.tiers[0].tier : 'Wood';
-    var flagStr = (mob.rule_flags || []).map(function (f) { return f.rule; }).join(', ') || 'None';
+    var flagStr = (mob.rule_flags || []).map(function (f) { return f.label + ' (' + f.count + ')'; }).join('; ') || 'PASS';
+    var sizeStr = formatFootprint(footprint, bands);
     var summary_tsv = 'Build\tStructure Pieces\tTotal Pieces\tSize (m)\tFPS Risk\tPeak Zone\tLights\tContainers\tMobs\tEst. Enemy HP\tEvent Rule Flags\tTop Tier\n' +
-      [result.slice_id, health.structure_count, result.piece_count, footprint.width_m, health.fps_risk, health.peak_zone_pieces, health.light_emitter_count, result.container_count, mob.total_mobs, mob.total_hp, flagStr, topTier].join('\t');
+      [result.slice_id, health.structure_count, result.piece_count, sizeStr, health.fps_risk, health.peak_zone_pieces, health.light_emitter_count, result.container_count, mob.total_mobs, mob.total_hp, flagStr, topTier].join('\t');
     var rows = materials.map(function (m) { return { piece: m.prefab, category: m.kind === 'npc' ? 'Creature / NPC' : m.kind === 'world_vfx' ? 'World / VFX' : m.category, tier: m.kind === 'npc' ? 'Creature / NPC' : m.kind === 'world_vfx' ? 'World / VFX' : m.category, count: m.count }; });
     var pieces_tsv = 'Piece\tCategory\tMaterial Tier\tCount\n' + rows.map(function (r) { return [r.piece, r.category, r.tier, r.count].join('\t'); }).join('\n');
     var pieces_csv = 'Piece,Category,Material Tier,Count\n' + rows.map(function (r) { return [csvCell(r.piece), csvCell(r.category), csvCell(r.tier), r.count].join(','); }).join('\n');
-    var agent_prompt_md = '# Build Report: ' + result.slice_id + '\n\n- Pieces: ' + result.piece_count + ' (' + health.structure_count + ' structure, ' + health.npc_count + ' mobs, ' + health.world_vfx_count + ' VFX)\n- Footprint: ' + footprint.width_m + 'm x ' + footprint.depth_m + 'm, height ' + footprint.height_m + 'm\n- FPS risk: ' + health.fps_risk + ' (peak zone ' + health.peak_zone_pieces + ')\n- Containers: ' + result.container_count + '\n- Lights: ' + health.light_emitter_count + '\n- Enemy HP: ' + mob.total_hp + '\n- Event Rule Flags: ' + flagStr + '\n- Top tier: ' + topTier + '\n\n## Top Materials\n' + rows.slice(0, 10).map(function (r) { return '- ' + r.piece + ': ' + r.count; }).join('\n');
+    var agent_prompt_md = '# Build Report: ' + result.slice_id + '\n\n- Pieces: ' + result.piece_count + ' (' + health.structure_count + ' structure, ' + health.npc_count + ' mobs, ' + health.world_vfx_count + ' VFX)\n- Footprint: ' + sizeStr + '\n- FPS risk: ' + health.fps_risk + ' (peak zone ' + health.peak_zone_pieces + ')\n- Containers: ' + result.container_count + '\n- Lights: ' + health.light_emitter_count + '\n- Enemy HP: ' + mob.total_hp + '\n' + formatRuleLines(mob).join('\n') + '\n- Top tier: ' + topTier + '\n\n## Top Materials\n' + rows.slice(0, 10).map(function (r) { return '- ' + r.piece + ': ' + r.count; }).join('\n');
     var sheets_formula_note = 'Click cell A1 in Google Sheets and press Ctrl+V / Cmd+V — columns split automatically.';
     return { summary_tsv: summary_tsv, pieces_tsv: pieces_tsv, pieces_csv: pieces_csv, agent_prompt_md: agent_prompt_md, sheets_formula_note: sheets_formula_note };
   }
@@ -330,10 +366,10 @@
     var mob = computeMobProfile(markers, health.peak_zone_pieces);
     var value = computeValueProfile(markers);
     var result = { slice_id: raw.slice_id, piece_count: markers.length, unique_piece_types: materials.length, container_count: raw.container_count, structure_footprint: footprint, health: health, materials: materials, markers: markers, spectrum: spectrum, elevation_histogram: elev.histogram, elevation_bands: elev.bands, mob_profile: mob, value_profile: value, bom_markdown: '', summary_markdown: '', exports: null };
-    var md = buildMarkdown(result, materials, health, spectrum, footprint);
+    var md = buildMarkdown(result, materials, health, spectrum, footprint, mob, elev.bands);
     result.bom_markdown = md.bom_markdown;
     result.summary_markdown = md.summary_markdown;
-    result.exports = buildExports(result, markers, materials, health, mob, value, footprint);
+    result.exports = buildExports(result, markers, materials, health, mob, value, footprint, elev.bands);
     return result;
   }
   function getStableHashCode(str) {
