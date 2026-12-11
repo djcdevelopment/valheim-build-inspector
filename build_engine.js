@@ -217,27 +217,34 @@
   function computeMobProfile(markers, peak_zone_pieces) {
     var mobs = markers.filter(function (m) { return m.kind === 'npc'; });
     var total_hp = 0, hostile_hp = 0, hostile_count = 0, neutral_count = 0, goldMobs = 0;
-    var breakdown = {};
+    var breakdown = {}, goldPrefabs = {}, pickableCount = 0, pickablePrefabs = {};
+    markers.forEach(function (m) {
+      if (m.prefab.toLowerCase().indexOf('pickable_') === 0) { pickableCount++; pickablePrefabs[m.prefab] = true; }
+    });
     mobs.forEach(function (m) {
       var p = m.prefab.toLowerCase(), entry = MOB_TABLE[p];
       if (!entry) { for (var i = 0; i < MOB_KEYS.length; i++) { if (p.indexOf(MOB_KEYS[i]) === 0) { entry = MOB_TABLE[MOB_KEYS[i]]; break; } } }
       if (!entry) entry = [100, 'hostile', false];
-      var hp = entry[0], stance = entry[1], drops = entry[2];
+      var hp = entry[0], disp = entry[1], drops = entry[2];
       total_hp += hp;
-      if (stance === 'hostile') { hostile_count++; hostile_hp += hp; } else neutral_count++;
-      if (drops) goldMobs++;
-      var key = p;
-      if (!breakdown[key]) breakdown[key] = { prefab: p, count: 0, hp_each: hp, stance: stance, drops_gold: drops, total_hp: 0 };
+      if (disp === 'hostile') { hostile_count++; hostile_hp += hp; } else neutral_count++;
+      if (drops) { goldMobs++; goldPrefabs[m.prefab] = true; }
+      var key = m.prefab;
+      if (!breakdown[key]) breakdown[key] = { prefab: m.prefab, label: humanize(m.prefab), count: 0, disposition: disp, base_hp: hp, est_hp: 0, total_hp: 0, drops_gold: drops };
       breakdown[key].count++;
       breakdown[key].total_hp += hp;
+      breakdown[key].est_hp = breakdown[key].total_hp;
     });
-    var bd = Object.keys(breakdown).map(function (k) { return breakdown[k]; }).sort(function (a, b) { return b.total_hp - a.total_hp; });
-    var no_pickables = markers.some(function (m) { return m.prefab.toLowerCase().indexOf('pickable_') === 0; });
-    return { total_mobs: mobs.length, hostile_count: hostile_count, neutral_count: neutral_count, total_hp: total_hp, hostile_hp: hostile_hp, breakdown: bd, rule_flags: { no_pickables: no_pickables, gold_dropping_mobs: goldMobs > 0, high_fps_zone_density: peak_zone_pieces >= 2500 } };
+    var bd = Object.keys(breakdown).map(function (k) { return breakdown[k]; }).sort(function (a, b) { return b.count - a.count || b.total_hp - a.total_hp; });
+    var flags = [];
+    if (pickableCount > 0) flags.push({ rule: 'no_pickables', severity: 'warn', label: 'Respawning pickables', message: pickableCount + ' respawning pickable(s) found — event rules forbid respawning pickables.', count: pickableCount, prefabs: Object.keys(pickablePrefabs) });
+    if (goldMobs > 0) flags.push({ rule: 'gold_dropping_mobs', severity: 'warn', label: 'Gold-dropping mobs', message: goldMobs + ' gold-dropping mob(s) placed — event rules forbid gold drops.', count: goldMobs, prefabs: Object.keys(goldPrefabs) });
+    if (peak_zone_pieces >= 2500) flags.push({ rule: 'high_fps_zone_density', severity: 'warn', label: 'High FPS zone density', message: 'Peak zone has ' + peak_zone_pieces + ' pieces (>= 2,500 High FPS risk threshold).', count: peak_zone_pieces, prefabs: ['zone_density'] });
+    return { total_mobs: mobs.length, hostile_count: hostile_count, neutral_count: neutral_count, total_hp: total_hp, hostile_hp: hostile_hp, breakdown: bd, rule_flags: flags };
   }
   function computeValueProfile(markers) {
     var struct = markers.filter(function (m) { return m.kind === 'structure'; });
-    var tiers = { 'Dvergr / Admin': { tier: 'Dvergr / Admin', score: 8, color: '#b794f4', count: 0, score_total: 0 }, 'Crystal': { tier: 'Crystal', score: 12, color: '#75c9f1', count: 0, score_total: 0 }, 'Black Marble': { tier: 'Black Marble', score: 10, color: '#94a3b8', count: 0, score_total: 0 }, 'Iron / Metal': { tier: 'Iron / Metal', score: 8, color: '#e8735b', count: 0, score_total: 0 }, 'Darkwood': { tier: 'Darkwood', score: 4, color: '#f6c453', count: 0, score_total: 0 }, 'Stone': { tier: 'Stone', score: 3, color: '#a8a29e', count: 0, score_total: 0 }, 'Wood': { tier: 'Wood', score: 1, color: '#d7a86e', count: 0, score_total: 0 } };
+    var tiers = { 'Dvergr / Admin': { tier: 'Dvergr / Admin', label: 'Dvergr / Admin', weight: 8, color: '#b794f4', count: 0, value_score: 0 }, 'Crystal': { tier: 'Crystal', label: 'Crystal', weight: 12, color: '#75c9f1', count: 0, value_score: 0 }, 'Black Marble': { tier: 'Black Marble', label: 'Black Marble', weight: 10, color: '#94a3b8', count: 0, value_score: 0 }, 'Iron / Metal': { tier: 'Iron / Metal', label: 'Iron / Metal', weight: 8, color: '#e8735b', count: 0, value_score: 0 }, 'Darkwood': { tier: 'Darkwood', label: 'Darkwood', weight: 4, color: '#f6c453', count: 0, value_score: 0 }, 'Stone': { tier: 'Stone', label: 'Stone', weight: 3, color: '#a8a29e', count: 0, value_score: 0 }, 'Wood': { tier: 'Wood', label: 'Wood', weight: 1, color: '#d7a86e', count: 0, value_score: 0 } };
     var total_score = 0;
     struct.forEach(function (m) {
       var p = m.prefab.toLowerCase(), tier;
@@ -249,21 +256,47 @@
       else if (p.indexOf('stone') !== -1 || p.indexOf('hearth') !== -1) tier = 'Stone';
       else tier = 'Wood';
       tiers[tier].count++;
-      tiers[tier].score_total += tiers[tier].score;
-      total_score += tiers[tier].score;
+      tiers[tier].value_score += tiers[tier].weight;
+      total_score += tiers[tier].weight;
     });
-    var tierArr = Object.keys(tiers).map(function (k) { return tiers[k]; }).filter(function (t) { return t.count > 0; });
-    return { total_score: total_score, tiers: tierArr, source_note: 'Scored from ' + struct.length + ' structure pieces.' };
+    var denomS = total_score || 1, denomC = struct.length || 1;
+    var tierArr = Object.keys(tiers).map(function (k) {
+      var t = tiers[k];
+      t.pct_value = Math.round(t.value_score * 1000 / denomS) / 10;
+      t.pct_count = Math.round(t.count * 1000 / denomC) / 10;
+      return t;
+    }).filter(function (t) { return t.count > 0; }).sort(function (a, b) { return b.value_score - a.value_score; });
+    return { total_score: total_score, tiers: tierArr, source_note: 'Vanilla Valheim material tier estimate from ' + struct.length + ' structure pieces.' };
   }
   function csvCell(s) { s = String(s); if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"'; return s; }
+  function buildMarkdown(result, materials, health, spectrum, footprint) {
+    var groups = {};
+    materials.forEach(function (m) { if (!groups[m.category]) groups[m.category] = { count: 0, items: [] }; groups[m.category].count += m.count; groups[m.category].items.push(m); });
+    var bomLines = ['# Build Materials — ' + result.slice_id, '', '**Total pieces:** ' + result.piece_count + ' (' + result.unique_piece_types + ' types)'];
+    Object.keys(groups).sort(function (a, b) { return groups[b].count - groups[a].count; }).forEach(function (cat) {
+      bomLines.push('', '## ' + cat + ' (' + groups[cat].count + ')');
+      groups[cat].items.forEach(function (it) { bomLines.push('- ' + it.label + ' x' + it.count); });
+    });
+    bomLines.push('', 'Containers: ' + result.container_count);
+    var sumLines = [
+      '# ' + result.slice_id + ' — Build Summary', '',
+      'Structure: ' + health.structure_count + ' pieces (' + result.piece_count + ' total)',
+      'Size: ' + footprint.width_m + 'x' + footprint.depth_m + 'x' + footprint.height_m + ' m | FPS risk: ' + health.fps_risk + ' (peak ' + health.peak_zone_pieces + '/zone)',
+      'Containers: ' + result.container_count + ' | Lights: ' + health.light_emitter_count, '',
+      'Top categories:'
+    ];
+    spectrum.slice(0, 6).forEach(function (s) { sumLines.push('- ' + s.category + ': ' + s.count + ' (' + s.pct + '%)'); });
+    return { bom_markdown: bomLines.join('\n'), summary_markdown: sumLines.join('\n') };
+  }
   function buildExports(result, markers, materials, health, mob, value, footprint) {
     var topTier = value.tiers.length ? value.tiers[0].tier : 'Wood';
+    var flagStr = (mob.rule_flags || []).map(function (f) { return f.rule; }).join(', ') || 'None';
     var summary_tsv = 'Build\tStructure Pieces\tTotal Pieces\tSize (m)\tFPS Risk\tPeak Zone\tLights\tContainers\tMobs\tEst. Enemy HP\tEvent Rule Flags\tTop Tier\n' +
-      [result.slice_id, health.structure_count, result.piece_count, footprint.width_m, health.fps_risk, health.peak_zone_pieces, health.light_emitter_count, result.container_count, mob.total_mobs, mob.total_hp, (mob.rule_flags.no_pickables ? 'no_pickables ' : '') + (mob.rule_flags.gold_dropping_mobs ? 'gold_dropping_mobs ' : '') + (mob.rule_flags.high_fps_zone_density ? 'high_fps_zone_density' : ''), topTier].join('\t');
-    var rows = materials.map(function (m) { return { piece: m.prefab, category: m.kind === 'npc' ? 'Creature / NPC' : m.kind === 'world_vfx' ? 'World / VFX' : (value.tiers.filter(function (t) { return t.count > 0; })[0] ? m.category : m.category), tier: m.kind === 'npc' ? 'Creature / NPC' : m.kind === 'world_vfx' ? 'World / VFX' : m.category, count: m.count }; });
+      [result.slice_id, health.structure_count, result.piece_count, footprint.width_m, health.fps_risk, health.peak_zone_pieces, health.light_emitter_count, result.container_count, mob.total_mobs, mob.total_hp, flagStr, topTier].join('\t');
+    var rows = materials.map(function (m) { return { piece: m.prefab, category: m.kind === 'npc' ? 'Creature / NPC' : m.kind === 'world_vfx' ? 'World / VFX' : m.category, tier: m.kind === 'npc' ? 'Creature / NPC' : m.kind === 'world_vfx' ? 'World / VFX' : m.category, count: m.count }; });
     var pieces_tsv = 'Piece\tCategory\tMaterial Tier\tCount\n' + rows.map(function (r) { return [r.piece, r.category, r.tier, r.count].join('\t'); }).join('\n');
     var pieces_csv = 'Piece,Category,Material Tier,Count\n' + rows.map(function (r) { return [csvCell(r.piece), csvCell(r.category), csvCell(r.tier), r.count].join(','); }).join('\n');
-    var agent_prompt_md = '# Build Report: ' + result.slice_id + '\n\n- Pieces: ' + result.piece_count + ' (' + health.structure_count + ' structure, ' + health.npc_count + ' mobs, ' + health.world_vfx_count + ' VFX)\n- Footprint: ' + footprint.width_m + 'm x ' + footprint.depth_m + 'm, height ' + footprint.height_m + 'm\n- FPS risk: ' + health.fps_risk + ' (peak zone ' + health.peak_zone_pieces + ')\n- Containers: ' + result.container_count + '\n- Lights: ' + health.light_emitter_count + '\n- Enemy HP: ' + mob.total_hp + '\n- Top tier: ' + topTier + '\n\n## Top Materials\n' + rows.slice(0, 10).map(function (r) { return '- ' + r.piece + ': ' + r.count; }).join('\n');
+    var agent_prompt_md = '# Build Report: ' + result.slice_id + '\n\n- Pieces: ' + result.piece_count + ' (' + health.structure_count + ' structure, ' + health.npc_count + ' mobs, ' + health.world_vfx_count + ' VFX)\n- Footprint: ' + footprint.width_m + 'm x ' + footprint.depth_m + 'm, height ' + footprint.height_m + 'm\n- FPS risk: ' + health.fps_risk + ' (peak zone ' + health.peak_zone_pieces + ')\n- Containers: ' + result.container_count + '\n- Lights: ' + health.light_emitter_count + '\n- Enemy HP: ' + mob.total_hp + '\n- Event Rule Flags: ' + flagStr + '\n- Top tier: ' + topTier + '\n\n## Top Materials\n' + rows.slice(0, 10).map(function (r) { return '- ' + r.piece + ': ' + r.count; }).join('\n');
     var sheets_formula_note = 'Click cell A1 in Google Sheets and press Ctrl+V / Cmd+V — columns split automatically.';
     return { summary_tsv: summary_tsv, pieces_tsv: pieces_tsv, pieces_csv: pieces_csv, agent_prompt_md: agent_prompt_md, sheets_formula_note: sheets_formula_note };
   }
@@ -296,7 +329,10 @@
     var elev = computeElevation(markers);
     var mob = computeMobProfile(markers, health.peak_zone_pieces);
     var value = computeValueProfile(markers);
-    var result = { slice_id: raw.slice_id, piece_count: markers.length, unique_piece_types: materials.length, container_count: raw.container_count, structure_footprint: footprint, health: health, materials: materials, markers: markers, spectrum: spectrum, elevation_histogram: elev.histogram, elevation_bands: elev.bands, mob_profile: mob, value_profile: value, exports: null };
+    var result = { slice_id: raw.slice_id, piece_count: markers.length, unique_piece_types: materials.length, container_count: raw.container_count, structure_footprint: footprint, health: health, materials: materials, markers: markers, spectrum: spectrum, elevation_histogram: elev.histogram, elevation_bands: elev.bands, mob_profile: mob, value_profile: value, bom_markdown: '', summary_markdown: '', exports: null };
+    var md = buildMarkdown(result, materials, health, spectrum, footprint);
+    result.bom_markdown = md.bom_markdown;
+    result.summary_markdown = md.summary_markdown;
     result.exports = buildExports(result, markers, materials, health, mob, value, footprint);
     return result;
   }
@@ -377,7 +413,7 @@
         buf[pos++] = 3;
         dv.setInt32(pos, -310439593, true); pos += 4; dv.setInt32(pos, 1, true); pos += 4;
         dv.setInt32(pos, 2128458598, true); pos += 4; dv.setInt32(pos, 1, true); pos += 4;
-        dv.setInt32(pos, -1943636578, true); pos += 4; dv.setInt32(pos, 1, true); pos += 4;
+        dv.setInt32(pos, -1943636578, true); pos += 4; dv.setInt32(pos, 0, true); pos += 4;
         buf[pos++] = 0;
         buf[pos++] = 0;
         buf[pos++] = 0;
