@@ -1,6 +1,6 @@
 #Name:habs-va0044
 #Creator:valheim-arch-intake
-#Description:117 Cream Street (House), Charlottesville, Independent City, VA (HABS VA0044) — Wave 3 grounded architectural fit
+#Description:117 Cream Street (House), Charlottesville, Independent City, VA (HABS VA0044) — Wave 3 Lap 2 grounded architectural fit
 #Pieces
 stone_floor_2x2;BuildingWorkbench;1.0000;0.5000;1.0000;0.0000;0.0000;0.0000;1.0000;
 stone_floor_2x2;BuildingWorkbench;1.0000;0.5000;2.5415;0.0000;0.0000;0.0000;1.0000;
@@ -363,3 +363,33 @@ wood_roof;BuildingWorkbench;3.4903;2.0000;-1.0000;0.0000;1.0000;0.0000;0.0000;
 wood_roof;BuildingWorkbench;4.9807;2.0000;-1.0000;0.0000;1.0000;0.0000;0.0000;
 wood_roof;BuildingWorkbench;6.4710;2.0000;-1.0000;0.0000;1.0000;0.0000;0.0000;
 stone_stair;BuildingWorkbench;4.2355;0.0000;-2.5000;0.0000;1.0000;0.0000;0.0000;
+wood_window;BuildingWorkbench;2.2000;6.5000;1.2000;0.0000;0.0000;0.0000;1.0000;
+wood_wall_half;BuildingWorkbench;1.2000;6.5000;1.8000;0.0000;0.7071;0.0000;-0.7071;
+wood_wall_half;BuildingWorkbench;3.2000;6.5000;1.8000;0.0000;0.7071;0.0000;0.7071;
+wood_roof_top;BuildingWorkbench;2.2000;7.6000;1.8000;0.0000;0.7071;0.0000;0.7071;
+wood_window;BuildingWorkbench;6.2710;6.5000;1.2000;0.0000;0.0000;0.0000;1.0000;
+wood_wall_half;BuildingWorkbench;5.2710;6.5000;1.8000;0.0000;0.7071;0.0000;-0.7071;
+wood_wall_half;BuildingWorkbench;7.2710;6.5000;1.8000;0.0000;0.7071;0.0000;0.7071;
+wood_roof_top;BuildingWorkbench;6.2710;7.6000;1.8000;0.0000;0.7071;0.0000;0.7071;
+stone_floor_2x2;BuildingWorkbench;3.2355;0.5000;9.1660;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;5.2355;0.5000;9.1660;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;3.2355;0.5000;11.1660;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;5.2355;0.5000;11.1660;0.0000;0.0000;0.0000;1.0000;
+stone_wall_2x1;BuildingWorkbench;2.2355;0.5000;9.1660;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;6.2355;0.5000;9.1660;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;2.2355;0.5000;11.1660;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;6.2355;0.5000;11.1660;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;3.2355;0.5000;12.1660;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;5.2355;0.5000;12.1660;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;2.2355;1.5000;9.1660;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;6.2355;1.5000;9.1660;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;2.2355;1.5000;11.1660;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;6.2355;1.5000;11.1660;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;3.2355;1.5000;12.1660;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;5.2355;1.5000;12.1660;0.0000;1.0000;0.0000;0.0000;
+stone_pillar;BuildingWorkbench;2.2355;1.0000;12.1660;0.0000;0.0000;0.0000;1.0000;
+stone_pillar;BuildingWorkbench;6.2355;1.0000;12.1660;0.0000;0.0000;0.0000;1.0000;
+wood_roof;BuildingWorkbench;3.2355;3.0000;9.1660;0.0000;0.0000;0.0000;1.0000;
+wood_roof;BuildingWorkbench;5.2355;3.0000;9.1660;0.0000;0.0000;0.0000;1.0000;
+wood_roof;BuildingWorkbench;3.2355;2.0000;11.1660;0.0000;0.0000;0.0000;1.0000;
+wood_roof;BuildingWorkbench;5.2355;2.0000;11.1660;0.0000;0.0000;0.0000;1.0000;

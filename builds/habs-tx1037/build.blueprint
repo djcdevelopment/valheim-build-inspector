@@ -1,6 +1,6 @@
 #Name:habs-tx1037
 #Creator:valheim-arch-intake
-#Description:Bastrop State Park, Cabin No. 4, Bastrop, Bastrop County, TX (HABS TX1037) — Wave 3 grounded architectural fit
+#Description:Bastrop State Park, Cabin No. 4, Bastrop, Bastrop County, TX (HABS TX1037) — Wave 3 Lap 2 grounded architectural fit
 #Pieces
 stone_floor_2x2;BuildingWorkbench;1.0000;0.5000;1.0000;0.0000;0.0000;0.0000;1.0000;
 stone_floor_2x2;BuildingWorkbench;1.0000;0.5000;2.9275;0.0000;0.0000;0.0000;1.0000;
@@ -257,3 +257,37 @@ stone_wall_2x1;BuildingWorkbench;15.3840;0.5000;4.8550;0.0000;0.7071;0.0000;0.70
 stone_pillar;BuildingWorkbench;15.3840;1.0000;4.8550;0.0000;0.0000;0.0000;1.0000;
 stone_pillar;BuildingWorkbench;15.3840;3.0000;4.8550;0.0000;0.0000;0.0000;1.0000;
 stone_pillar;BuildingWorkbench;15.3840;5.0000;4.8550;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;4.8170;0.5000;10.7100;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;6.5670;0.5000;10.7100;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;8.3170;0.5000;10.7100;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;10.0670;0.5000;10.7100;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;4.8170;0.5000;12.7100;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;6.5670;0.5000;12.7100;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;8.3170;0.5000;12.7100;0.0000;0.0000;0.0000;1.0000;
+stone_floor_2x2;BuildingWorkbench;10.0670;0.5000;12.7100;0.0000;0.0000;0.0000;1.0000;
+stone_wall_2x1;BuildingWorkbench;3.9420;0.5000;10.7100;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;10.9420;0.5000;10.7100;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;3.9420;0.5000;12.7100;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;10.9420;0.5000;12.7100;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;4.8170;0.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;6.5670;0.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;8.3170;0.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;10.0670;0.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;3.9420;1.5000;10.7100;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;10.9420;1.5000;10.7100;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;3.9420;1.5000;12.7100;0.0000;0.7071;0.0000;-0.7071;
+stone_wall_2x1;BuildingWorkbench;10.9420;1.5000;12.7100;0.0000;0.7071;0.0000;0.7071;
+stone_wall_2x1;BuildingWorkbench;4.8170;1.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;6.5670;1.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;8.3170;1.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_wall_2x1;BuildingWorkbench;10.0670;1.5000;13.7100;0.0000;1.0000;0.0000;0.0000;
+stone_pillar;BuildingWorkbench;3.9420;1.0000;13.7100;0.0000;0.0000;0.0000;1.0000;
+stone_pillar;BuildingWorkbench;10.9420;1.0000;13.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;4.8170;3.0000;10.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;6.5670;3.0000;10.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;8.3170;3.0000;10.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;10.0670;3.0000;10.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;4.8170;2.0000;12.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;6.5670;2.0000;12.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;8.3170;2.0000;12.7100;0.0000;0.0000;0.0000;1.0000;
+darkwood_roof;BuildingWorkbench;10.0670;2.0000;12.7100;0.0000;0.0000;0.0000;1.0000;
