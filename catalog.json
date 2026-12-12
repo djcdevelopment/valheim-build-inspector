@@ -1,6 +1,6 @@
 {
   "schema": "valheim-arch-catalog/v1",
-  "generated_at": "2026-12-11T10:22:28.3484605Z",
+  "generated_at": "2026-12-12T00:56:29.3803460Z",
   "source_repo": "djcdevelopment/valheim-arch-intake",
   "builds": [
     {
@@ -14,7 +14,7 @@
         "source_url": "https://www.loc.gov/item/pa1690/",
         "compilation_method": "parametric-habs",
         "method_note": "Parametric architectural study from HABS PA-1690 sheets (cantilevered terraces)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
         "piece_count": 671,
@@ -50,7 +50,7 @@
         "source_url": "https://www.loc.gov/item/sd0401/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS SD-401 F2 opening-aware weather shell (33 mm reconciliation)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
         "piece_count": 250,
@@ -86,10 +86,10 @@
         "source_url": "https://www.loc.gov/item/tn0304/",
         "compilation_method": "measured-fit",
         "method_note": "Relational Envelope v0 fit (7.95x7.47m, 43.9\u00B0 -\u003E 45\u00B0 Valheim roof, 21.6 mm max delta)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 129,
+        "piece_count": 133,
         "footprint_m": [
           8.45,
           7.47,
@@ -104,11 +104,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-tn0304/build.blueprint",
-        "blueprint_sha256": "a311f28efb1e26846b4837d9f1a9579e66f32bd77de62fd6a7b234e3879b8cc0",
-        "blueprint_bytes": 10684,
+        "blueprint_sha256": "e649338e0d7ef386c63b4a26eb0d967634adadb4ae85f1607706550a1bee9ac0",
+        "blueprint_bytes": 10990,
         "rewind_url": "./builds/habs-tn0304/build.rewind",
-        "rewind_sha256": "3cf096d908119bf5cb38ab3477856929f5f2aa039eb45bcf1c6e3be194c9a254",
-        "rewind_bytes": 15242
+        "rewind_sha256": "50dc04f7a0d52cf4fe3d0f4ac2606570b534c906578264d3e26397fe8518d384",
+        "rewind_bytes": 15714
       }
     },
     {
@@ -122,10 +122,10 @@
         "source_url": "https://www.loc.gov/item/ak0535/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS AK-535 fit (6.30x5.00m, eave 3.61m, ridge 4.43m -\u003E 26\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 230,
+        "piece_count": 233,
         "footprint_m": [
           6.3,
           10,
@@ -140,11 +140,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-ak0535/build.blueprint",
-        "blueprint_sha256": "ffeb6cc90bbeb810d135cd807837a3a55e7e34b1acaa1ed34a4b8b4151cd307d",
-        "blueprint_bytes": 18860,
+        "blueprint_sha256": "3153262a758ed00849af6ed753be02e2fb4fc32e0d585d4f9e1e14e7459b0520",
+        "blueprint_bytes": 19089,
         "rewind_url": "./builds/habs-ak0535/build.rewind",
-        "rewind_sha256": "7406839ae67216215b6e75fcdb0fd71b5cc8202cf2627464c2d900e11c13e05b",
-        "rewind_bytes": 27160
+        "rewind_sha256": "5cbc2443cf9df0977755df99297381e6b35122568739154c86608c1e5c4d9ebb",
+        "rewind_bytes": 27514
       }
     },
     {
@@ -158,10 +158,10 @@
         "source_url": "https://www.loc.gov/item/tx1238/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS TX-1238 fit (18.07x5.67m, eave 3.95m, ridge 6.30m -\u003E 45\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 364,
+        "piece_count": 367,
         "footprint_m": [
           18.07,
           10.67,
@@ -176,11 +176,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-tx1238/build.blueprint",
-        "blueprint_sha256": "4a874f62a88c6fbe1f9ef8fee0231270d91c236620410c821da1f41b166e0389",
-        "blueprint_bytes": 29839,
+        "blueprint_sha256": "c9c130f1d21f7292a18bacf4ae872ac7945dc78e5810f0ba538c4a15efeaf8c4",
+        "blueprint_bytes": 30069,
         "rewind_url": "./builds/habs-tx1238/build.rewind",
-        "rewind_sha256": "8059cc6e4acb10901b2796f929a05283b1fd9fe6af45978f1ccd424dba38aefb",
-        "rewind_bytes": 42972
+        "rewind_sha256": "14b090e1ffbe4fc3b7aabb54871f92fbd66d68d1c2ea91a6d0049c8e1cf8ffef",
+        "rewind_bytes": 43326
       }
     },
     {
@@ -194,10 +194,10 @@
         "source_url": "https://www.loc.gov/item/md2171/",
         "compilation_method": "measured-fit",
         "method_note": "Measured HABS MD-2171 fit (14.22x15.17m, eave 2.66m, ridge 4.50m -\u003E 26\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 358,
+        "piece_count": 366,
         "footprint_m": [
           14.22,
           15.17,
@@ -212,11 +212,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-md2171/build.blueprint",
-        "blueprint_sha256": "ce4e870cc084cded3233f511e75024828d79510ae1ad4cfc2c86926579dca963",
-        "blueprint_bytes": 29385,
+        "blueprint_sha256": "4cc9afc5dd0881e73ac81291b4242ea21480859eb94b4c4c9f6c9b28d88f8245",
+        "blueprint_bytes": 30003,
         "rewind_url": "./builds/habs-md2171/build.rewind",
-        "rewind_sha256": "7a4e1b58c81651ae801d07507a85d439b9dcfa8bfb9887d76faacbac8b7ff245",
-        "rewind_bytes": 42264
+        "rewind_sha256": "ffe76aec3b2a8e1c69099c4a340e7539c619a13be2104a2b1138958d00ed78ef",
+        "rewind_bytes": 43208
       }
     },
     {
@@ -230,10 +230,10 @@
         "source_url": "https://www.loc.gov/item/co0395/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 45\u00B0 Valheim roof \u00B7 meta:split-masonry-wood, meta:roof-shingles, meta:roof-gambrel, meta:wing-east-chute)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 685,
+        "piece_count": 690,
         "footprint_m": [
           29.75,
           8.81,
@@ -248,11 +248,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-co0395/build.blueprint",
-        "blueprint_sha256": "be0243eee70054215a28b39821de4ef3cc86551edaf0178202c468cc0a5384ea",
-        "blueprint_bytes": 56007,
+        "blueprint_sha256": "c7851f460f6a62dbe83ce3796b4c7d27c7bc37d6b8170abe2b69896e5443b694",
+        "blueprint_bytes": 56395,
         "rewind_url": "./builds/habs-co0395/build.rewind",
-        "rewind_sha256": "9de0d89c579fa5ff5d99e3729447da1a2170ca2763d22ac25f62fe7e57a853c4",
-        "rewind_bytes": 80850
+        "rewind_sha256": "189132f0b454db4ebff85e581a9c25cd9353f43b61e665139b0ededb01e718cd",
+        "rewind_bytes": 81440
       }
     },
     {
@@ -266,7 +266,7 @@
         "source_url": "https://www.loc.gov/item/ma0032/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof \u00B7 ocr:roof-shingles)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
         "piece_count": 51,
@@ -284,7 +284,7 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-ma0032/build.blueprint",
-        "blueprint_sha256": "3f0c826e58828c04830d25344cad1ade584c6b397cd3839904787c86248457d4",
+        "blueprint_sha256": "985a712caec795d7ad793f5ec1ce5ce4635139b6453cbdcbd14e5bc504d789d8",
         "blueprint_bytes": 4303,
         "rewind_url": "./builds/habs-ma0032/build.rewind",
         "rewind_sha256": "b2ee4d5f85f3e00a03114e4af1abe5c86e663611a84c068d2df831676e03833b",
@@ -302,7 +302,7 @@
         "source_url": "https://www.loc.gov/item/pa0461/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (3 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 45\u00B0 Valheim roof \u00B7 ocr:chimney-east, ocr:log-walls)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
         "piece_count": 59,
@@ -320,7 +320,7 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-pa0461/build.blueprint",
-        "blueprint_sha256": "98d6bf11c63873e62ca3e1ad358888e78b215fde8eb868d065a9a43e248b2fd0",
+        "blueprint_sha256": "11765c2030913e1b93e09e623797730181b0c063020ca33e7e53e1b183c7d0cf",
         "blueprint_bytes": 5005,
         "rewind_url": "./builds/habs-pa0461/build.rewind",
         "rewind_sha256": "1deabaca55dd162d7002dfd645db1642e635f995fb6f01a6001323296e8d053b",
@@ -338,7 +338,7 @@
         "source_url": "https://www.loc.gov/item/sd0412/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 45\u00B0 Valheim roof)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
         "piece_count": 36,
@@ -356,7 +356,7 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-sd0412/build.blueprint",
-        "blueprint_sha256": "2b7c7f616cd38e70e4ccc124055ab6d85458450b743cca8bab23b0602fad4cbb",
+        "blueprint_sha256": "9a55cb652f5093ed19b3e9a0c024b985e776018f807305a913b4c6d45ef266f7",
         "blueprint_bytes": 3113,
         "rewind_url": "./builds/habs-sd0412/build.rewind",
         "rewind_sha256": "62892a62bfdad1b593fa658d7e91eddc26d7190e0ab53813295bbb9abc36c5fd",
@@ -374,10 +374,10 @@
         "source_url": "https://www.loc.gov/item/tn0305/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof \u00B7 ocr:chimney-east, ocr:log-walls)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 344,
+        "piece_count": 347,
         "footprint_m": [
           9.57,
           5.59,
@@ -392,11 +392,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-tn0305/build.blueprint",
-        "blueprint_sha256": "67c90ce74a4ff958408f14caa3bddb1c9c4addf341f0f097da2b72dad6a2f189",
-        "blueprint_bytes": 28059,
+        "blueprint_sha256": "da2cb2f446adf30dcff348baa4a28fbd77ebbb7382ae900b1b3fdef47e285ac0",
+        "blueprint_bytes": 28288,
         "rewind_url": "./builds/habs-tn0305/build.rewind",
-        "rewind_sha256": "310e37425ca4242bf13f0b8852d979b7a576d0f9b1363a04c5e1debdf48bfd51",
-        "rewind_bytes": 40612
+        "rewind_sha256": "82f5e2badc4fbd97ed610ec14e1c128bc61d2c6451c8aa59adf6d5fc1b993522",
+        "rewind_bytes": 40966
       }
     },
     {
@@ -410,10 +410,10 @@
         "source_url": "https://www.loc.gov/item/tn0306/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (2 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof \u00B7 meta:log-walls)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 267,
+        "piece_count": 270,
         "footprint_m": [
           11.92,
           5.99,
@@ -428,11 +428,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-tn0306/build.blueprint",
-        "blueprint_sha256": "e77164f73692d8d90045a52beabc83cf8f7f050c0d2e50ca93652050d4672736",
-        "blueprint_bytes": 21898,
+        "blueprint_sha256": "fbf901cd9038c458beb199a6c5a7c24d5b78bb5513ed98af5cd562c2f75512c6",
+        "blueprint_bytes": 22128,
         "rewind_url": "./builds/habs-tn0306/build.rewind",
-        "rewind_sha256": "6677aee5de3ce6f1eaa2ce06a85eff0bf981be662604843eeb014317eebb58ee",
-        "rewind_bytes": 31526
+        "rewind_sha256": "10c9de8ae05d8df9b90d4e2f7666f505091b7bcb3eda3e860bdf0954a1753173",
+        "rewind_bytes": 31880
       }
     },
     {
@@ -446,10 +446,10 @@
         "source_url": "https://www.loc.gov/item/tx1037/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (5 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof \u00B7 meta:masonry-walls, ocr:roof-cedar-shingles, meta:porch, meta:chimney-east, graph:masses-3, meta:wing-north)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 289,
+        "piece_count": 294,
         "footprint_m": [
           15.38,
           16.21,
@@ -464,11 +464,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-tx1037/build.blueprint",
-        "blueprint_sha256": "1ed0b254a3124b2e22a06b0035d17f4fa806a12b8405b6d40f7a45fb07d278f5",
-        "blueprint_bytes": 24206,
+        "blueprint_sha256": "3034950eb1d3888a06a7aba8bc43c6a7f038f925f6f4235df97c19fe9b86f764",
+        "blueprint_bytes": 24590,
         "rewind_url": "./builds/habs-tx1037/build.rewind",
-        "rewind_sha256": "f131904006be8c2a9ff96eaa0e49f0130d3fa4314f7a5ac1569a6366e81fa299",
-        "rewind_bytes": 34122
+        "rewind_sha256": "898628308a20005186bebdcd3b90c74fb824c5184d255ea2b07edf82d76129a5",
+        "rewind_bytes": 34712
       }
     },
     {
@@ -482,7 +482,7 @@
         "source_url": "https://www.loc.gov/item/mt0702/",
         "compilation_method": "measured-fit",
         "method_note": "Cross-sheet OCR (4 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof \u00B7 ocr:foundation-plinth)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
         "piece_count": 100,
@@ -500,10 +500,10 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-mt0702/build.blueprint",
-        "blueprint_sha256": "c8fcce67a30c986315449a4b3a7aacc32d6e315ce9e6edd2b83dac04a9a1a00c",
+        "blueprint_sha256": "65aafa0130d5ecd097ab32f5338656e60cc67129828dc0beb728be2f7c7e3e2a",
         "blueprint_bytes": 8159,
         "rewind_url": "./builds/habs-mt0702/build.rewind",
-        "rewind_sha256": "c21e424be79943eae6243a4ef4f49db87a408b9c522b10915310a2df229f3b40",
+        "rewind_sha256": "ca825b907b48cb3473d3efe9d1549276bc021105c1060eec09c2b18910a277f5",
         "rewind_bytes": 11820
       }
     },
@@ -517,11 +517,11 @@
         "archive_id": "HABS VA0044",
         "source_url": "https://www.loc.gov/item/va0044/",
         "compilation_method": "measured-fit",
-        "method_note": "Cross-sheet OCR (5 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof \u00B7 meta:raised-split, meta:porch, graph:masses-3, meta:dormers)",
-        "compiled_at": "2026-12-11T10:22:28Z"
+        "method_note": "Cross-sheet OCR (5 sheets, 4 grounded obs via am4-vllm) -\u003E RelationalEnvelopeSolver (0.0 mm max delta, 26\u00B0 Valheim roof \u00B7 meta:raised-split, meta:porch, meta:portico, graph:masses-3, meta:dormers)",
+        "compiled_at": "2026-12-12T00:56:29Z"
       },
       "metrics": {
-        "piece_count": 391,
+        "piece_count": 399,
         "footprint_m": [
           8.47,
           14.67,
@@ -536,11 +536,11 @@
       },
       "artifacts": {
         "blueprint_url": "./builds/habs-va0044/build.blueprint",
-        "blueprint_sha256": "d9847707fadf9964d746535151114abf653060705e79acfe458e470142397711",
-        "blueprint_bytes": 31726,
+        "blueprint_sha256": "5730f72d9dcabb727054797fd31b2a49bbbe463e8ef6acab5b1569141c2eb3a1",
+        "blueprint_bytes": 32388,
         "rewind_url": "./builds/habs-va0044/build.rewind",
-        "rewind_sha256": "29f193d7223d43e031b662cda7df6f23422cbad77c18b448246b11e6faab8b75",
-        "rewind_bytes": 46158
+        "rewind_sha256": "c7a25ef082b3b601250c2736392cd1d2b0c74ef2951e765bb6dcb331fbe03e59",
+        "rewind_bytes": 47102
       }
     }
   ]

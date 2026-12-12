@@ -1,6 +1,6 @@
 #Name:habs-tn0306
 #Creator:valheim-arch-intake
-#Description:The Hermitage, Alfred's Cabin, 4580 Rachel's Lane, Hermitage, Davidson County, TN (HABS TN0306) — Wave 3 Lap 2 grounded architectural fit
+#Description:The Hermitage, Alfred's Cabin, 4580 Rachel's Lane, Hermitage, Davidson County, TN (HABS TN0306) — Wave 3 Lap 3 grounded architectural fit
 #Pieces
 wood_floor;BuildingWorkbench;1.0000;0.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;1.0000;0.0000;2.9940;0.0000;0.0000;0.0000;1.0000;
@@ -20,8 +20,11 @@ wood_floor;BuildingWorkbench;8.9352;0.0000;4.9880;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;10.9190;0.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;10.9190;0.0000;2.9940;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;10.9190;0.0000;4.9880;0.0000;0.0000;0.0000;1.0000;
-wood_floor;BuildingWorkbench;1.0000;2.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
-wood_floor;BuildingWorkbench;1.0000;2.0000;2.9940;0.0000;0.0000;0.0000;1.0000;
+hearth;BuildingWorkbench;10.4190;0.0000;2.9940;0.0000;0.7071;0.0000;0.7071;
+woodwall;BuildingWorkbench;5.9595;1.0000;1.0000;0.0000;0.7071;0.0000;0.7071;
+woodwall;BuildingWorkbench;5.9595;1.0000;4.9880;0.0000;0.7071;0.0000;0.7071;
+wood_stair;BuildingWorkbench;1.0000;0.0000;1.0000;0.0000;1.0000;0.0000;0.0000;
+wood_stair;BuildingWorkbench;1.0000;1.0000;2.9940;0.0000;1.0000;0.0000;0.0000;
 wood_floor;BuildingWorkbench;1.0000;2.0000;4.9880;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;2.9838;2.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;2.9838;2.0000;2.9940;0.0000;0.0000;0.0000;1.0000;

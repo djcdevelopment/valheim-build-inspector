@@ -1,6 +1,6 @@
 #Name:habs-tn0305
 #Creator:valheim-arch-intake
-#Description:The Hermitage, East Cabin, 4580 Rachel's Lane, Hermitage, Davidson County, TN (HABS TN0305) — Wave 3 Lap 2 grounded architectural fit
+#Description:The Hermitage, East Cabin, 4580 Rachel's Lane, Hermitage, Davidson County, TN (HABS TN0305) — Wave 3 Lap 3 grounded architectural fit
 #Pieces
 wood_floor;BuildingWorkbench;1.0000;0.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;1.0000;0.0000;2.7955;0.0000;0.0000;0.0000;1.0000;
@@ -17,8 +17,11 @@ wood_floor;BuildingWorkbench;6.3010;0.0000;4.5910;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;8.0680;0.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;8.0680;0.0000;2.7955;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;8.0680;0.0000;4.5910;0.0000;0.0000;0.0000;1.0000;
-wood_floor;BuildingWorkbench;1.0000;2.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
-wood_floor;BuildingWorkbench;1.0000;2.0000;2.7955;0.0000;0.0000;0.0000;1.0000;
+hearth;BuildingWorkbench;7.5680;0.0000;2.7955;0.0000;0.7071;0.0000;0.7071;
+woodwall;BuildingWorkbench;4.5340;1.0000;1.0000;0.0000;0.7071;0.0000;0.7071;
+woodwall;BuildingWorkbench;4.5340;1.0000;4.5910;0.0000;0.7071;0.0000;0.7071;
+wood_stair;BuildingWorkbench;1.0000;0.0000;1.0000;0.0000;1.0000;0.0000;0.0000;
+wood_stair;BuildingWorkbench;1.0000;1.0000;2.7955;0.0000;1.0000;0.0000;0.0000;
 wood_floor;BuildingWorkbench;1.0000;2.0000;4.5910;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;2.7670;2.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;2.7670;2.0000;2.7955;0.0000;0.0000;0.0000;1.0000;
@@ -32,8 +35,8 @@ wood_floor;BuildingWorkbench;6.3010;2.0000;4.5910;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;8.0680;2.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;8.0680;2.0000;2.7955;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;8.0680;2.0000;4.5910;0.0000;0.0000;0.0000;1.0000;
-wood_floor;BuildingWorkbench;1.0000;4.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
-wood_floor;BuildingWorkbench;1.0000;4.0000;2.7955;0.0000;0.0000;0.0000;1.0000;
+wood_stair;BuildingWorkbench;1.0000;2.0000;1.0000;0.0000;1.0000;0.0000;0.0000;
+wood_stair;BuildingWorkbench;1.0000;3.0000;2.7955;0.0000;1.0000;0.0000;0.0000;
 wood_floor;BuildingWorkbench;1.0000;4.0000;4.5910;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;2.7670;4.0000;1.0000;0.0000;0.0000;0.0000;1.0000;
 wood_floor;BuildingWorkbench;2.7670;4.0000;2.7955;0.0000;0.0000;0.0000;1.0000;
